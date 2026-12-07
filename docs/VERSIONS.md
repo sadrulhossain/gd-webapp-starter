@@ -6,7 +6,7 @@ Dependencies not listed here must not be added (CLAUDE.md rule 2).
 | Component | Pin | Floor | Source | Date | Docker Hub |
 |-----------|-----|-------|--------|------|------------|
 | PHP | 8.5.12 | 8.5.12 | https://www.php.net/releases/8.5/en.php | 2026-11-11 | `php:8.5.12-{cli,fpm}-alpine` exists |
-| Laravel | 13.29.0 (`^13.29`) | >=13.29.0 | https://github.com/laravel/framework/releases/tag/v13.29.0 | 2026-11-11 | n/a (v13.39.0 is current) |
+| Laravel | 13.44.1 (`^13.44.1`) | >=13.44.1 | https://github.com/laravel/framework/releases/tag/v13.44.1 | 2026-12-07 | n/a (raised for CVE-2026-142610) |
 | Node.js 24 LTS "Krypton" | 24.22.3 | 24.22.3 | https://nodejs.org/en/blog/vulnerability/november-2026-security-releases | 2026-11-11 | `node:24.22.3-alpine` exists (pulled 2026-11-12) |
 | nginx | 1.30.6 | 1.30.6 | https://nginx.org/en/CHANGES-1.30 | 2026-11-11 | `nginx:1.30.6-alpine` exists |
 | PostgreSQL | 18.6 | 18.6 | https://hub.docker.com/_/postgres/tags?name=18.6-alpine | 2026-11-22 | `postgres:18.6-alpine` exists (18.7 also exists; bump deliberately) |
@@ -36,6 +36,7 @@ Dependencies not listed here must not be added (CLAUDE.md rule 2).
 | @tiptap/pm | 3.33.1 | 3.33.1 | https://www.npmjs.com/package/@tiptap/pm/v/3.33.1 | 2026-11-13 | n/a (npm) |
 | @axe-core/playwright | 4.14.0 | 4.14.0 | https://www.npmjs.com/package/@axe-core/playwright/v/4.14.0 | 2026-11-13 | n/a (npm; devDependency of web/portal, pulls axe-core ~4.14.0) |
 | @tiptap/starter-kit | 3.33.1 | 3.33.1 | https://www.npmjs.com/package/@tiptap/starter-kit/v/3.33.1 | 2026-11-13 | n/a (npm) |
+| qrcode-generator | 2.0.4 | 2.0.4 | https://www.npmjs.com/package/qrcode-generator/v/2.0.4 | 2026-12-07 | n/a (npm; MIT, no dependencies) |
 
 ## Tools run on demand (not dependencies)
 - Trivy: `aquasec/trivy:latest` via `docker run`, HIGH and CRITICAL image scans (docs/SECURITY.md). Lighthouse 13.6.0 via `npx` in the Playwright container. Neither is installed in the repo.

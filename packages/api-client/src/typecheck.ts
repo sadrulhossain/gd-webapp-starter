@@ -8,29 +8,23 @@ export async function typeChecks() {
   const health = await api.get('/v1/health')
   void health
 
-  const faq = await api.get('/v1/faqs/{faq}', { path: { faq: 1 } })
-  const question: string = faq.data.question
-  void question
+  const user = await api.get('/v1/users/{user}', { path: { user: 1 } })
+  const email: string = user.data.email
+  void email
 
-  await api.patch('/v1/faqs/{faq}', { path: { faq: 1 }, body: { answer: 'New' } })
-  const gone: void = await api.delete('/v1/faqs/{faq}', { path: { faq: 1 } })
-  void gone
-
-  await api.post('/v1/contact', {
-    body: { name: 'A', email: 'a@example.test', message: 'Hi', captcha_id: 'x', captcha_answer: 3 },
-  })
+  await api.patch('/v1/users/{user}', { path: { user: 1 }, body: { name: 'New' } })
 
   // @ts-expect-error unknown path
   await api.get('/v1/nope')
 
   // @ts-expect-error path params are required
-  await api.get('/v1/faqs/{faq}')
+  await api.get('/v1/users/{user}')
 
   // @ts-expect-error wrong param type
-  await api.get('/v1/faqs/{faq}', { path: { faq: 'one' } })
+  await api.get('/v1/users/{user}', { path: { user: 'one' } })
 
   // @ts-expect-error body field has the wrong type
-  await api.patch('/v1/faqs/{faq}', { path: { faq: 1 }, body: { sort_order: 'first' } })
+  await api.patch('/v1/users/{user}', { path: { user: 1 }, body: { name: 3 } })
 
   // @ts-expect-error GET-only path
   await api.delete('/v1/health')

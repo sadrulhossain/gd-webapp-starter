@@ -40,3 +40,12 @@ Each phase has its own branch `feature/phase-<no>-<task-name>`, merged manually 
 | [x] | W6 | Admin shell: sign-in, permission-aware layout, dynamic sidebar | `feature/phase-w6-admin-shell` |
 | [x] | W7 | Admin screens: users, roles, menus, settings, audit log | `feature/phase-w7-admin-screens` |
 | [x] | W8 | Hardening and release | `feature/phase-w8-hardening-release` |
+
+## Platform upgrade (U phases)
+
+| Done | # | Phase | Branch |
+|------|---|-------|--------|
+| [ ] | U1 | Redis (not started) | `feature/phase-u1-redis` |
+| [ ] | U2 | Authenticated portal skeleton (not started) | `feature/phase-u2-portal-skeleton` |
+| [x] | U3 | Platform services: notifications, attachments, CSV, data table, activity feed | `feature/phase-u3-platform-services` |
+| [x] | U4 | Charts and printing, including QR labels | `feature/phase-u4-charts-printing` |

@@ -4,7 +4,43 @@
  */
 
 export interface paths {
-    "/v1/public/categories": {
+    "/v1/attachments/{type}/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List a record's files */
+        get: operations["attachment.index"];
+        put?: never;
+        /** Add a file to a record */
+        post: operations["attachment.store"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/attachments/{attachment}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Download a file */
+        get: operations["attachment.show"];
+        put?: never;
+        post?: never;
+        /** Remove a file */
+        delete: operations["attachment.destroy"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/audit-logs": {
         parameters: {
             query?: never;
             header?: never;
@@ -12,10 +48,11 @@ export interface paths {
             cookie?: never;
         };
         /**
-         * List blog categories (public)
-         * @description Ordered by `sort_order`. No authentication.
+         * List audit entries
+         * @description Newest first, 25 per page. Filter by `event`, `auditable_type` (short name, e.g. `User`), `auditable_id`, `user_id`,
+         *     `from` and `to` (dates). Read-only: the log is append-only. Sensitive values are stored redacted.
          */
-        get: operations["category.publicIndex"];
+        get: operations["audit-logs.index"];
         put?: never;
         post?: never;
         delete?: never;
@@ -24,138 +61,17 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/v1/categories": {
+    "/v1/audit-logs/{auditLog}": {
         parameters: {
             query?: never;
             header?: never;
             path?: never;
             cookie?: never;
         };
-        /** List blog categories */
-        get: operations["categories.index"];
-        put?: never;
-        /** Create a blog category */
-        post: operations["categories.store"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/categories/{category}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Show a blog category */
-        get: operations["categories.show"];
-        /** Update a blog category */
-        put: operations["categories.update"];
-        post?: never;
-        /**
-         * Delete a blog category
-         * @description Its posts are kept and become uncategorised.
-         */
-        delete: operations["categories.destroy"];
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/public/captcha": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Get a contact captcha (public)
-         * @description A simple sum. Send `captcha_id` and `captcha_answer` with the message; each captcha works once.
-         */
-        get: operations["contact.captcha"];
+        /** Show an audit entry */
+        get: operations["audit-logs.show"];
         put?: never;
         post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/contact": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Send a contact message (public)
-         * @description Needs a valid captcha. The `website` field is a honeypot and must be left out or empty.
-         *     Throttled per IP. The site owner is notified by queued email.
-         */
-        post: operations["contact.store"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/contact-messages": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * List contact messages
-         * @description Newest first, 20 per page. `?unread=1` shows only unread messages.
-         */
-        get: operations["contact-messages.index"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/contact-messages/{contactMessage}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Show a contact message */
-        get: operations["contact-messages.show"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/contact-messages/{contactMessage}/read": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Mark a contact message as read
-         * @description Idempotent: an already read message keeps its original `read_at`.
-         */
-        post: operations["contactMessage.markRead"];
         delete?: never;
         options?: never;
         head?: never;
@@ -171,161 +87,13 @@ export interface paths {
         };
         /**
          * Dashboard counts
-         * @description Row counts for every module the user may view, plus unread contact messages.
-         *     Modules the user cannot view are left out.
+         * @description Row counts for every module the user may view. Modules the user cannot view are left out.
+         *     With `audit.view`, `series.changes_by_day` counts audit entries for each of the last 14 days.
          */
         get: operations["v1.dashboard"];
         put?: never;
         post?: never;
         delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/public/faqs": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * List visible FAQs (public)
-         * @description Visible FAQs ordered by `sort_order`. No authentication.
-         */
-        get: operations["faq.publicIndex"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/faqs": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * List FAQs
-         * @description All FAQs ordered by `sort_order`, hidden ones included.
-         */
-        get: operations["faqs.index"];
-        put?: never;
-        /** Create a FAQ */
-        post: operations["faqs.store"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/faqs/{faq}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Show a FAQ */
-        get: operations["faqs.show"];
-        /**
-         * Update a FAQ
-         * @description Partial update of question, answer (both languages), sort order and visibility.
-         */
-        put: operations["faqs.update"];
-        post?: never;
-        /** Delete a FAQ */
-        delete: operations["faqs.destroy"];
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/public/gallery": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * List visible gallery items (public)
-         * @description Visible gallery items ordered by `sort_order`. No authentication.
-         */
-        get: operations["galleryItem.publicIndex"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/gallery": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * List gallery items
-         * @description All gallery items ordered by `sort_order`, hidden ones included.
-         */
-        get: operations["gallery.index"];
-        put?: never;
-        /** Create a gallery item */
-        post: operations["gallery.store"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/gallery/{galleryItem}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Show a gallery item */
-        get: operations["gallery.show"];
-        /**
-         * Update a gallery item
-         * @description Partial update of the text (both languages), sort order and visibility. The image has its own endpoint.
-         */
-        put: operations["gallery.update"];
-        post?: never;
-        /** Delete a gallery item */
-        delete: operations["gallery.destroy"];
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/gallery/{galleryItem}/image": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Upload a gallery item image
-         * @description Multipart field `image` (jpeg, png or webp). Replaces the current image;
-         *     WebP variants are generated in the background.
-         */
-        post: operations["galleryItemImage.store"];
-        /** Remove the gallery item image */
-        delete: operations["galleryItemImage.destroy"];
         options?: never;
         head?: never;
         patch?: never;
@@ -438,6 +206,97 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/me/notifications": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Own notifications
+         * @description The latest 20, newest first, and how many are unread in total.
+         */
+        get: operations["meNotification.index"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/me/notifications/read-all": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Mark all your notifications read */
+        post: operations["meNotification.readAll"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/me/notifications/{notification}/read": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Mark one of your notifications read */
+        post: operations["meNotification.read"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/me/sessions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List own sessions
+         * @description Unrevoked, unexpired access tokens, newest first; `current` marks the one making this request.
+         */
+        get: operations["meSession.index"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/me/sessions/{session}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Revoke one of own sessions */
+        delete: operations["meSession.destroy"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/menus/reorder": {
         parameters: {
             query?: never;
@@ -471,7 +330,8 @@ export interface paths {
          */
         get: operations["menu.index"];
         put?: never;
-        post?: never;
+        /** Add a custom menu entry (a group, or a link guarded by a permission) */
+        post: operations["menu.store"];
         delete?: never;
         options?: never;
         head?: never;
@@ -488,11 +348,46 @@ export interface paths {
         get?: never;
         put?: never;
         post?: never;
-        delete?: never;
+        /** Delete a custom menu entry; seeded entries and groups that still have children are refused */
+        delete: operations["menu.destroy"];
         options?: never;
         head?: never;
         /** Update a menu entry's title or icon */
         patch: operations["menu.update"];
+        trace?: never;
+    };
+    "/v1/notification-templates": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List notification templates */
+        get: operations["notificationTemplate.index"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/notification-templates/{notificationTemplate}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Edit a template's wording and channels */
+        patch: operations["notificationTemplate.update"];
         trace?: never;
     };
     "/v1/permissions": {
@@ -504,177 +399,13 @@ export interface paths {
         };
         /**
          * List permissions
-         * @description Every permission name (`<module>.<action>`), for the role matrix. The route is gated by `roles.view`.
+         * @description `data` is every permission name (`<module>.<action>`). `groups` lists them per module with the label
+         *     declared in config/permissions.php, for the role matrix. The route is gated by `roles.view`.
          */
         get: operations["v1.permission"];
         put?: never;
         post?: never;
         delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/public/posts": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * List published posts (public)
-         * @description Newest first, 12 per page. Filter with `?category=<slug>`. No authentication.
-         */
-        get: operations["post.publicIndex"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/public/posts/{slug}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Show a published post by slug (public) */
-        get: operations["post.publicShow"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/posts": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * List posts
-         * @description All posts including drafts, newest first, 20 per page.
-         */
-        get: operations["posts.index"];
-        put?: never;
-        /**
-         * Create a post
-         * @description `body` is rich-text HTML and is sanitised server-side; disallowed tags, attributes and URL schemes are removed.
-         */
-        post: operations["posts.store"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/posts/{post}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Show a post */
-        get: operations["posts.show"];
-        /** Update a post */
-        put: operations["posts.update"];
-        post?: never;
-        /** Delete a post */
-        delete: operations["posts.destroy"];
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/posts/{post}/image": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Upload a post image
-         * @description Multipart field `image` (jpeg, png or webp). Replaces the current image;
-         *     WebP variants are generated in the background.
-         */
-        post: operations["postImage.store"];
-        /** Remove the post image */
-        delete: operations["postImage.destroy"];
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/public/pricing": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * List prices (public)
-         * @description Visible prices of visible services, ordered by service then `sort_order`. Optional `service_id` filter. No authentication.
-         */
-        get: operations["pricing.publicIndex"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/pricing": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * List prices
-         * @description All prices with their service, hidden ones included.
-         */
-        get: operations["pricing.index"];
-        put?: never;
-        /** Create a price for a service */
-        post: operations["pricing.store"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/pricing/{pricing}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Show a price */
-        get: operations["pricing.show"];
-        /**
-         * Update a price
-         * @description Partial update of the service, name, price, unit, description and features (both languages), flags and order.
-         */
-        put: operations["pricing.update"];
-        post?: never;
-        /** Delete a price */
-        delete: operations["pricing.destroy"];
         options?: never;
         head?: never;
         patch?: never;
@@ -712,310 +443,16 @@ export interface paths {
         get: operations["roles.show"];
         /**
          * Update a role
-         * @description `permissions` replaces the role's permission names. A permission you do not hold yourself is rejected (422).
+         * @description `permissions` replaces the role's permission names. A permission you do not hold yourself is rejected (422),
+         *     and one the role already has that you do not hold is kept. A seeded system role cannot be renamed.
          */
         put: operations["roles.update"];
         post?: never;
-        /** Delete a role */
+        /**
+         * Delete a role
+         * @description Refused (409) while users still hold the role; a seeded system role is never deletable (403).
+         */
         delete: operations["roles.destroy"];
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/public/sections": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * List visible sections (public)
-         * @description Visible sections ordered by `sort_order`. The portal renders them by `key`. No authentication.
-         */
-        get: operations["section.publicIndex"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/sections/reorder": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        /**
-         * Reorder sections
-         * @description `ids` is the new order; `sort_order` becomes 10, 20, 30... in that sequence.
-         */
-        put: operations["section.reorder"];
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/sections": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * List sections
-         * @description All sections ordered by `sort_order`. Sections are seeded, so there is no create or delete.
-         */
-        get: operations["sections.index"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/sections/{section}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Show a section */
-        get: operations["sections.show"];
-        /**
-         * Update a section
-         * @description Partial update of title, content (both languages), sort order and visibility.
-         */
-        put: operations["sections.update"];
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/sections/{section}/image": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Upload a section image
-         * @description Multipart field `image` (jpeg, png or webp). Replaces the current image;
-         *     WebP variants are generated in the background.
-         */
-        post: operations["sectionImage.store"];
-        /** Remove the section image */
-        delete: operations["sectionImage.destroy"];
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/hero": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Show a section panel
-         * @description Title and text (both languages) and image of the hero or about section.
-         */
-        get: operations["v1.sectionPanel.show_21"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        /**
-         * Update a section panel
-         * @description Partial update of the title and text (both languages).
-         */
-        patch: operations["v1.sectionPanel.update_22"];
-        trace?: never;
-    };
-    "/v1/hero/image": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Upload the section image
-         * @description Multipart field `image` (jpeg, png or webp). Replaces the current image.
-         */
-        post: operations["v1.sectionPanel.storeImage_23"];
-        /** Remove the section image */
-        delete: operations["v1.sectionPanel.destroyImage_24"];
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/about": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Show a section panel
-         * @description Title and text (both languages) and image of the hero or about section.
-         */
-        get: operations["v1.sectionPanel.show_25"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        /**
-         * Update a section panel
-         * @description Partial update of the title and text (both languages).
-         */
-        patch: operations["v1.sectionPanel.update_26"];
-        trace?: never;
-    };
-    "/v1/about/image": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Upload the section image
-         * @description Multipart field `image` (jpeg, png or webp). Replaces the current image.
-         */
-        post: operations["v1.sectionPanel.storeImage_27"];
-        /** Remove the section image */
-        delete: operations["v1.sectionPanel.destroyImage_28"];
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/public/services": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * List visible Services (public)
-         * @description Visible Services ordered by `sort_order`. No authentication.
-         */
-        get: operations["service.publicIndex"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/public/services/{service}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Show a visible service (public)
-         * @description One service by id; a hidden service answers 404. No authentication.
-         */
-        get: operations["service.publicShow"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/services": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * List Services
-         * @description All Services ordered by `sort_order`, hidden ones included.
-         */
-        get: operations["services.index"];
-        put?: never;
-        /** Create a service */
-        post: operations["services.store"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/services/{service}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Show a service */
-        get: operations["services.show"];
-        /**
-         * Update a service
-         * @description Partial update of the text (both languages), sort order and visibility. The image has its own endpoint.
-         */
-        put: operations["services.update"];
-        post?: never;
-        /** Delete a service */
-        delete: operations["services.destroy"];
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/services/{service}/image": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Upload a service image
-         * @description Multipart field `image` (jpeg, png or webp). Replaces the current image;
-         *     WebP variants are generated in the background.
-         */
-        post: operations["serviceImage.store"];
-        /** Remove the service image */
-        delete: operations["serviceImage.destroy"];
         options?: never;
         head?: never;
         patch?: never;
@@ -1030,7 +467,7 @@ export interface paths {
         };
         /**
          * Show settings (public)
-         * @description The single settings record, for the site header, footer and metadata. No authentication.
+         * @description Only the settings declared public in config/settings.php. No authentication; secrets are never included.
          */
         get: operations["setting.publicShow"];
         put?: never;
@@ -1050,12 +487,13 @@ export interface paths {
         };
         /**
          * Show settings
-         * @description The single settings record (edit-only: there is no create or delete).
+         * @description Every declared setting with its default filled in. Secrets are write-only: `secrets_set` says whether each has a value.
          */
         get: operations["settings.show"];
         /**
          * Update settings
-         * @description Partial update; only the fields sent are changed.
+         * @description Partial update; only the keys sent are changed. `null` resets a setting to its default (a secret to unset).
+         *     Logo and favicon have their own upload endpoints.
          */
         put: operations["settings.update"];
         post?: never;
@@ -1107,176 +545,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/v1/public/team": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * List visible team members (public)
-         * @description Visible team members ordered by `sort_order`. No authentication.
-         */
-        get: operations["teamMember.publicIndex"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/team": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * List team members
-         * @description All team members ordered by `sort_order`, hidden ones included.
-         */
-        get: operations["team.index"];
-        put?: never;
-        /** Create a team member */
-        post: operations["team.store"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/team/{teamMember}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Show a team member */
-        get: operations["team.show"];
-        /**
-         * Update a team member
-         * @description Partial update of the text (both languages), sort order and visibility. The image has its own endpoint.
-         */
-        put: operations["team.update"];
-        post?: never;
-        /** Delete a team member */
-        delete: operations["team.destroy"];
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/team/{teamMember}/image": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Upload a team member image
-         * @description Multipart field `image` (jpeg, png or webp). Replaces the current image;
-         *     WebP variants are generated in the background.
-         */
-        post: operations["teamMemberImage.store"];
-        /** Remove the team member image */
-        delete: operations["teamMemberImage.destroy"];
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/public/testimonials": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * List visible Testimonials (public)
-         * @description Visible Testimonials ordered by `sort_order`. No authentication.
-         */
-        get: operations["testimonial.publicIndex"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/testimonials": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * List Testimonials
-         * @description All Testimonials ordered by `sort_order`, hidden ones included.
-         */
-        get: operations["testimonials.index"];
-        put?: never;
-        /** Create a testimonial */
-        post: operations["testimonials.store"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/testimonials/{testimonial}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Show a testimonial */
-        get: operations["testimonials.show"];
-        /**
-         * Update a testimonial
-         * @description Partial update of the text (both languages), sort order and visibility. The image has its own endpoint.
-         */
-        put: operations["testimonials.update"];
-        post?: never;
-        /** Delete a testimonial */
-        delete: operations["testimonials.destroy"];
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/testimonials/{testimonial}/image": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Upload a testimonial image
-         * @description Multipart field `image` (jpeg, png or webp). Replaces the current image;
-         *     WebP variants are generated in the background.
-         */
-        post: operations["testimonialImage.store"];
-        /** Remove the testimonial image */
-        delete: operations["testimonialImage.destroy"];
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/v1/users": {
         parameters: {
             query?: never;
@@ -1286,7 +554,8 @@ export interface paths {
         };
         /**
          * List users
-         * @description Paginated, 15 per page, oldest first.
+         * @description Paginated, 15 per page, oldest first. `search` matches name and email; `sort` takes `name`, `email` or
+         *     `created_at` (prefix `-` for descending); `status` is `active` or `suspended`.
          */
         get: operations["users.index"];
         put?: never;
@@ -1309,7 +578,7 @@ export interface paths {
         get: operations["users.show"];
         /**
          * Update a user
-         * @description A blank password keeps the current one. `roles` replaces the user's roles (the superadmin role is never touched here).
+         * @description A blank password keeps the current one. `roles` replaces the user's roles (roles you may not assign, such as the superadmin role, are kept as they are); a new password signs the user out everywhere.
          */
         put: operations["users.update"];
         post?: never;
@@ -1320,57 +589,112 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/users/export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Export users as CSV (same search, sort and filters as the list) */
+        get: operations["userCsv.export"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/users/import": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Import users from CSV
+         * @description Columns `name`, `email`, `password`. All or nothing: `errors` lists each bad line. Roles are assigned afterwards.
+         */
+        post: operations["userCsv.import"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/users/{user}/sessions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List a user's active sessions
+         * @description Unrevoked, unexpired access tokens, newest first.
+         */
+        get: operations["userSession.index"];
+        put?: never;
+        post?: never;
+        /** Sign a user out everywhere */
+        delete: operations["userSession.destroy"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/users/{user}/status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * Suspend or reactivate a user
+         * @description `status` is `active` or `suspended`. Suspending signs the user out everywhere and blocks sign-in. You cannot
+         *     suspend yourself, and a superadmin is never suspended.
+         */
+        patch: operations["v1.userStatus"];
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
-        /** CategoryResource */
-        CategoryResource: {
+        /** AttachmentResource */
+        AttachmentResource: {
             id: number;
             name: string;
-            name_2nd: string | null;
-            slug: string;
-            sort_order: number;
-            /** Format: date-time */
-            updated_at: string | null;
-        };
-        /** ContactMessageResource */
-        ContactMessageResource: {
-            id: number;
-            name: string;
-            email: string;
-            phone: string | null;
-            subject: string | null;
-            message: string;
-            /** Format: date-time */
-            read_at: string | null;
+            mime: string;
+            size: number;
             /** Format: date-time */
             created_at: string | null;
         };
-        /** FaqResource */
-        FaqResource: {
+        /** AuditLogResource */
+        AuditLogResource: {
             id: number;
-            question: string;
-            question_2nd: string | null;
-            answer: string;
-            answer_2nd: string | null;
-            sort_order: number;
-            is_visible: boolean;
+            event: string;
+            user_id: number | null;
+            user: string | null;
+            auditable_type: string | null;
+            auditable_id: string | null;
+            auditable: string | null;
+            old_values: unknown[] | null;
+            new_values: unknown[] | null;
+            ip: string | null;
             /** Format: date-time */
-            updated_at: string | null;
-        };
-        /** GalleryItemResource */
-        GalleryItemResource: {
-            id: number;
-            title: string | null;
-            title_2nd: string | null;
-            caption: string | null;
-            caption_2nd: string | null;
-            image: string;
-            sort_order: number;
-            is_visible: boolean;
-            /** Format: date-time */
-            updated_at: string | null;
+            created_at: string;
         };
         /** MenuResource */
         MenuResource: {
@@ -1383,245 +707,48 @@ export interface components {
             path: string | null;
             permission_name: string | null;
             sort: number;
+            active: boolean;
+            custom: boolean;
         };
-        /** PostResource */
-        PostResource: {
+        /** NotificationTemplateResource */
+        NotificationTemplateResource: {
             id: number;
-            category_id: number | null;
-            category?: components["schemas"]["CategoryResource"] | null;
-            title: string;
-            title_2nd: string | null;
-            slug: string;
-            excerpt: string | null;
-            excerpt_2nd: string | null;
-            body: string | null;
-            body_2nd: string | null;
-            seo_title: string | null;
-            seo_title_2nd: string | null;
-            seo_description: string | null;
-            seo_description_2nd: string | null;
-            image: string;
-            is_published: boolean;
-            /** @enum {string} */
-            status: "published" | "draft";
-            /** Format: date-time */
-            published_at: string | null;
-            /** Format: date-time */
-            updated_at: string | null;
-        };
-        /** PricingResource */
-        PricingResource: {
-            id: number;
-            service_id: number;
-            service?: {
-                id: number;
-                title: string;
-                title_2nd: string | null;
-            };
-            name: string;
-            name_2nd: string | null;
-            price: string;
-            unit: string | null;
-            unit_2nd: string | null;
-            description: string | null;
-            description_2nd: string | null;
-            features: string | null;
-            features_2nd: string | null;
-            is_featured: boolean;
-            sort_order: number;
-            is_visible: boolean;
-            /** Format: date-time */
-            updated_at: string | null;
+            key: string;
+            subject: string;
+            body: string;
+            in_app: boolean;
+            email: boolean;
         };
         /** ReorderMenusRequest */
         ReorderMenusRequest: {
-            ids: number[];
-        };
-        /** ReorderSectionsRequest */
-        ReorderSectionsRequest: {
             ids: number[];
         };
         /** RoleResource */
         RoleResource: {
             id: number;
             name: string;
+            is_system: boolean;
+            users_count?: number;
             permissions: unknown[];
-        };
-        /** SectionResource */
-        SectionResource: {
-            id: number;
-            key: string;
-            title: string;
-            title_2nd: string | null;
-            content: string | null;
-            content_2nd: string | null;
-            image: string;
-            sort_order: number;
-            is_visible: boolean;
-            /** Format: date-time */
-            updated_at: string | null;
-        };
-        /** ServiceResource */
-        ServiceResource: {
-            id: number;
-            title: string;
-            title_2nd: string | null;
-            description: string | null;
-            description_2nd: string | null;
-            image: string;
-            sort_order: number;
-            is_visible: boolean;
-            /** Format: date-time */
-            updated_at: string | null;
         };
         /** SettingResource */
         SettingResource: {
-            site_name: string;
-            site_name_2nd: string | null;
-            tagline: string | null;
-            tagline_2nd: string | null;
-            currency: string | null;
-            currency_symbol: string | null;
-            logo: string;
-            favicon: string;
-            address: string | null;
-            address_2nd: string | null;
-            phone: string | null;
-            email: string | null;
-            hours: unknown[] | null;
-            social_links: string;
-            /** Format: date-time */
-            updated_at: string | null;
+            [key: string]: unknown;
         };
-        /** StoreCategoryRequest */
-        StoreCategoryRequest: {
-            name: string;
-            name_2nd?: string | null;
-            slug: string;
-            sort_order?: number;
-        };
-        /**
-         * StoreContactMessageRequest
-         * @description Public contact form. `website` is the honeypot: real visitors never see or fill it.
-         */
-        StoreContactMessageRequest: {
-            name: string;
-            /** Format: email */
-            email: string;
-            phone?: string | null;
-            subject?: string | null;
-            message: string;
-            captcha_id: string;
-            captcha_answer: number;
-            website?: string;
-        };
-        /** StoreFaqRequest */
-        StoreFaqRequest: {
-            question: string;
-            answer: string;
-            question_2nd?: string | null;
-            answer_2nd?: string | null;
-            sort_order?: number;
-            is_visible?: boolean;
-        };
-        /** StoreGalleryItemImageRequest */
-        StoreGalleryItemImageRequest: {
-            /**
-             * Format: binary
-             * @description Maximum file size: 5120 kilobytes.
-             */
-            image: string;
-        };
-        /** StoreGalleryItemRequest */
-        StoreGalleryItemRequest: {
-            title?: string | null;
-            caption?: string | null;
-            title_2nd?: string | null;
-            caption_2nd?: string | null;
-            sort_order?: number;
-            is_visible?: boolean;
-        };
-        /** StorePostImageRequest */
-        StorePostImageRequest: {
-            /**
-             * Format: binary
-             * @description Maximum file size: 5120 kilobytes.
-             */
-            image: string;
-        };
-        /** StorePostRequest */
-        StorePostRequest: {
+        /** StoreMenuRequest */
+        StoreMenuRequest: {
+            parent_id?: number | null;
             title: string;
-            excerpt?: string | null;
-            seo_title?: string | null;
-            seo_description?: string | null;
-            body?: string | null;
-            title_2nd?: string | null;
-            excerpt_2nd?: string | null;
-            seo_title_2nd?: string | null;
-            seo_description_2nd?: string | null;
-            body_2nd?: string | null;
-            slug: string;
-            category_id?: number | null;
-            is_published?: boolean;
-            /** @enum {string} */
-            status?: "draft" | "published";
-            /** Format: date-time */
-            published_at?: string | null;
-        };
-        /** StorePricingRequest */
-        StorePricingRequest: {
-            service_id: number;
-            name: string;
-            unit?: string | null;
-            description?: string | null;
-            features?: string | null;
-            name_2nd?: string | null;
-            unit_2nd?: string | null;
-            description_2nd?: string | null;
-            features_2nd?: string | null;
-            price: number;
-            is_featured?: boolean;
-            sort_order?: number;
-            is_visible?: boolean;
+            icon?: string | null;
+            active?: boolean;
+            /** @enum {string|null} */
+            permission_name?: "dashboard.view" | "users.view" | "users.create" | "users.update" | "users.delete" | "roles.view" | "roles.create" | "roles.update" | "roles.delete" | "menus.view" | "menus.create" | "menus.update" | "menus.delete" | "settings.view" | "settings.update" | "audit.view" | "notification_templates.view" | "notification_templates.update" | null;
+            path?: string | null;
         };
         /** StoreRoleRequest */
         StoreRoleRequest: {
             name: string;
             permissions?: ""[];
-        };
-        /** StoreSectionImageRequest */
-        StoreSectionImageRequest: {
-            /**
-             * Format: binary
-             * @description Maximum file size: 5120 kilobytes.
-             */
-            image: string;
-        };
-        /** StoreSectionPanelImageRequest */
-        StoreSectionPanelImageRequest: {
-            /**
-             * Format: binary
-             * @description Maximum file size: 5120 kilobytes.
-             */
-            image: string;
-        };
-        /** StoreServiceImageRequest */
-        StoreServiceImageRequest: {
-            /**
-             * Format: binary
-             * @description Maximum file size: 5120 kilobytes.
-             */
-            image: string;
-        };
-        /** StoreServiceRequest */
-        StoreServiceRequest: {
-            title: string;
-            description?: string | null;
-            title_2nd?: string | null;
-            description_2nd?: string | null;
-            sort_order?: number;
-            is_visible?: boolean;
         };
         /**
          * StoreSettingImageRequest
@@ -1634,143 +761,20 @@ export interface components {
              */
             image: string;
         };
-        /** StoreTeamMemberImageRequest */
-        StoreTeamMemberImageRequest: {
-            /**
-             * Format: binary
-             * @description Maximum file size: 5120 kilobytes.
-             */
-            image: string;
-        };
-        /** StoreTeamMemberRequest */
-        StoreTeamMemberRequest: {
-            role: string;
-            bio?: string | null;
-            role_2nd?: string | null;
-            bio_2nd?: string | null;
-            name: string;
-            sort_order?: number;
-            is_visible?: boolean;
-        };
-        /** StoreTestimonialImageRequest */
-        StoreTestimonialImageRequest: {
-            /**
-             * Format: binary
-             * @description Maximum file size: 5120 kilobytes.
-             */
-            image: string;
-        };
-        /** StoreTestimonialRequest */
-        StoreTestimonialRequest: {
-            author_role?: string | null;
-            quote: string;
-            author_role_2nd?: string | null;
-            quote_2nd?: string | null;
-            author_name: string;
-            sort_order?: number;
-            is_visible?: boolean;
-        };
         /** StoreUserRequest */
         StoreUserRequest: {
             name: string;
             /** Format: email */
             email: string;
             password: string;
-            roles?: string[];
+            roles?: ""[];
         };
-        /** TeamMemberResource */
-        TeamMemberResource: {
-            id: number;
-            name: string;
-            role: string;
-            role_2nd: string | null;
-            bio: string | null;
-            bio_2nd: string | null;
-            image: string;
-            sort_order: number;
-            is_visible: boolean;
-            /** Format: date-time */
-            updated_at: string | null;
-        };
-        /** TestimonialResource */
-        TestimonialResource: {
-            id: number;
-            author_name: string;
-            author_role: string | null;
-            author_role_2nd: string | null;
-            quote: string;
-            quote_2nd: string | null;
-            image: string;
-            sort_order: number;
-            is_visible: boolean;
-            /** Format: date-time */
-            updated_at: string | null;
-        };
-        /** UpdateCategoryRequest */
-        UpdateCategoryRequest: {
-            name?: string;
-            name_2nd?: string | null;
-            slug?: string;
-            sort_order?: number;
-        };
-        /** UpdateFaqRequest */
-        UpdateFaqRequest: {
-            question?: string;
-            answer?: string;
-            question_2nd?: string | null;
-            answer_2nd?: string | null;
-            sort_order?: number;
-            is_visible?: boolean;
-        };
-        /** UpdateGalleryItemRequest */
-        UpdateGalleryItemRequest: {
-            title?: string | null;
-            caption?: string | null;
-            title_2nd?: string | null;
-            caption_2nd?: string | null;
-            sort_order?: number;
-            is_visible?: boolean;
-        };
-        /** UpdateMenuRequest */
-        UpdateMenuRequest: {
-            title?: string;
-            icon?: string | null;
-        };
-        /** UpdatePostRequest */
-        UpdatePostRequest: {
-            title?: string;
-            excerpt?: string | null;
-            seo_title?: string | null;
-            seo_description?: string | null;
-            body?: string | null;
-            title_2nd?: string | null;
-            excerpt_2nd?: string | null;
-            seo_title_2nd?: string | null;
-            seo_description_2nd?: string | null;
-            body_2nd?: string | null;
-            slug?: string;
-            category_id?: number | null;
-            is_published?: boolean;
-            /** @enum {string} */
-            status?: "draft" | "published";
-            /** Format: date-time */
-            published_at?: string | null;
-        };
-        /** UpdatePricingRequest */
-        UpdatePricingRequest: {
-            service_id?: number;
-            name?: string;
-            unit?: string | null;
-            description?: string | null;
-            features?: string | null;
-            name_2nd?: string | null;
-            unit_2nd?: string | null;
-            description_2nd?: string | null;
-            features_2nd?: string | null;
-            price?: number;
-            is_featured?: boolean;
-            sort_order?: number;
-            is_visible?: boolean;
+        /** UpdateNotificationTemplateRequest */
+        UpdateNotificationTemplateRequest: {
+            subject?: string;
+            body?: string;
+            in_app?: boolean;
+            email?: boolean;
         };
         /** UpdateProfileRequest */
         UpdateProfileRequest: {
@@ -1784,41 +788,13 @@ export interface components {
             name?: string;
             permissions?: ""[];
         };
-        /** UpdateSectionPanelRequest */
-        UpdateSectionPanelRequest: {
-            title?: string;
-            content?: string | null;
-            title_2nd?: string | null;
-            content_2nd?: string | null;
-        };
-        /** UpdateSectionRequest */
-        UpdateSectionRequest: {
-            title?: string;
-            content?: string | null;
-            title_2nd?: string | null;
-            content_2nd?: string | null;
-            sort_order?: number;
-            is_visible?: boolean;
-        };
-        /** UpdateServiceRequest */
-        UpdateServiceRequest: {
-            title?: string;
-            description?: string | null;
-            title_2nd?: string | null;
-            description_2nd?: string | null;
-            sort_order?: number;
-            is_visible?: boolean;
-        };
         /** UpdateSettingRequest */
         UpdateSettingRequest: {
             site_name?: string;
             tagline?: string | null;
-            address?: string | null;
-            site_name_2nd?: string | null;
-            tagline_2nd?: string | null;
-            address_2nd?: string | null;
             currency?: string | null;
             currency_symbol?: string | null;
+            address?: string | null;
             phone?: string | null;
             /** Format: email */
             email?: string | null;
@@ -1844,33 +820,18 @@ export interface components {
                 whatsapp?: string | null;
             };
         };
-        /** UpdateTeamMemberRequest */
-        UpdateTeamMemberRequest: {
-            role?: string;
-            bio?: string | null;
-            role_2nd?: string | null;
-            bio_2nd?: string | null;
-            name?: string;
-            sort_order?: number;
-            is_visible?: boolean;
-        };
-        /** UpdateTestimonialRequest */
-        UpdateTestimonialRequest: {
-            author_role?: string | null;
-            quote?: string;
-            author_role_2nd?: string | null;
-            quote_2nd?: string | null;
-            author_name?: string;
-            sort_order?: number;
-            is_visible?: boolean;
-        };
         /** UpdateUserRequest */
         UpdateUserRequest: {
             name?: string;
             /** Format: email */
             email?: string;
             password?: string | null;
-            roles?: string[];
+            roles?: ""[];
+        };
+        /** UpdateUserStatusRequest */
+        UpdateUserStatusRequest: {
+            /** @enum {string} */
+            status: "active" | "suspended";
         };
         /** UserResource */
         UserResource: {
@@ -1880,13 +841,17 @@ export interface components {
             /** @description The superadmin role is not assignable here, so it is left out of the editable list. */
             roles: unknown[];
             is_superadmin: boolean;
+            /** @enum {string} */
+            status: "suspended" | "active";
+            /** Format: date-time */
+            suspended_at: string | null;
             /** Format: date-time */
             created_at: string | null;
         };
     };
     responses: {
-        /** @description Not found */
-        ModelNotFoundException: {
+        /** @description Unauthenticated */
+        AuthenticationException: {
             headers: {
                 [name: string]: unknown;
             };
@@ -1913,8 +878,8 @@ export interface components {
                 };
             };
         };
-        /** @description Unauthenticated */
-        AuthenticationException: {
+        /** @description Authorization error */
+        AuthorizationException: {
             headers: {
                 [name: string]: unknown;
             };
@@ -1925,8 +890,8 @@ export interface components {
                 };
             };
         };
-        /** @description Authorization error */
-        AuthorizationException: {
+        /** @description Not found */
+        ModelNotFoundException: {
             headers: {
                 [name: string]: unknown;
             };
@@ -1945,45 +910,26 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
-    "category.publicIndex": {
+    "attachment.index": {
         parameters: {
             query?: never;
             header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Array of `CategoryResource` */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        data: components["schemas"]["CategoryResource"][];
-                    };
-                };
+            path: {
+                type: string;
+                id: number;
             };
-        };
-    };
-    "categories.index": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
             cookie?: never;
         };
         requestBody?: never;
         responses: {
-            /** @description Array of `CategoryResource` */
+            /** @description Array of `AttachmentResource` */
             200: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
                     "application/json": {
-                        data: components["schemas"]["CategoryResource"][];
+                        data: components["schemas"]["AttachmentResource"][];
                     };
                 };
             };
@@ -1991,27 +937,36 @@ export interface operations {
             403: components["responses"]["AuthorizationException"];
         };
     };
-    "categories.store": {
+    "attachment.store": {
         parameters: {
             query?: never;
             header?: never;
-            path?: never;
+            path: {
+                type: string;
+                id: number;
+            };
             cookie?: never;
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["StoreCategoryRequest"];
+                "multipart/form-data": {
+                    /**
+                     * Format: binary
+                     * @description Maximum file size: 5120 kilobytes.
+                     */
+                    file: string;
+                };
             };
         };
         responses: {
-            /** @description `CategoryResource` */
-            200: {
+            /** @description `AttachmentResource` */
+            201: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
                     "application/json": {
-                        data: components["schemas"]["CategoryResource"];
+                        data: components["schemas"]["AttachmentResource"];
                     };
                 };
             };
@@ -2020,27 +975,25 @@ export interface operations {
             422: components["responses"]["ValidationException"];
         };
     };
-    "categories.show": {
+    "attachment.show": {
         parameters: {
             query?: never;
             header?: never;
             path: {
-                /** @description The category ID */
-                category: number;
+                /** @description The attachment ID */
+                attachment: number;
             };
             cookie?: never;
         };
         requestBody?: never;
         responses: {
-            /** @description `CategoryResource` */
             200: {
                 headers: {
+                    "Transfer-Encoding": "chunked";
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        data: components["schemas"]["CategoryResource"];
-                    };
+                    "application/octet-stream": string;
                 };
             };
             401: components["responses"]["AuthenticationException"];
@@ -2048,46 +1001,13 @@ export interface operations {
             404: components["responses"]["ModelNotFoundException"];
         };
     };
-    "categories.update": {
+    "attachment.destroy": {
         parameters: {
             query?: never;
             header?: never;
             path: {
-                /** @description The category ID */
-                category: number;
-            };
-            cookie?: never;
-        };
-        requestBody?: {
-            content: {
-                "application/json": components["schemas"]["UpdateCategoryRequest"];
-            };
-        };
-        responses: {
-            /** @description `CategoryResource` */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        data: components["schemas"]["CategoryResource"];
-                    };
-                };
-            };
-            401: components["responses"]["AuthenticationException"];
-            403: components["responses"]["AuthorizationException"];
-            404: components["responses"]["ModelNotFoundException"];
-            422: components["responses"]["ValidationException"];
-        };
-    };
-    "categories.destroy": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                /** @description The category ID */
-                category: number;
+                /** @description The attachment ID */
+                attachment: number;
             };
             cookie?: never;
         };
@@ -2105,62 +1025,16 @@ export interface operations {
             404: components["responses"]["ModelNotFoundException"];
         };
     };
-    "contact.captcha": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        data: {
-                            id: string;
-                            question: string;
-                        };
-                    };
-                };
-            };
-        };
-    };
-    "contact.store": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["StoreContactMessageRequest"];
-            };
-        };
-        responses: {
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        data: {
-                            received: boolean;
-                        };
-                    };
-                };
-            };
-            422: components["responses"]["ValidationException"];
-        };
-    };
-    "contact-messages.index": {
+    "audit-logs.index": {
         parameters: {
             query?: {
-                unread?: boolean;
+                event?: string;
+                auditable_type?: string;
+                auditable_id?: string;
+                user_id?: number;
+                from?: string;
+                to?: string;
+                per_page?: number;
             };
             header?: never;
             path?: never;
@@ -2168,14 +1042,14 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Paginated set of `ContactMessageResource` */
+            /** @description Paginated set of `AuditLogResource` */
             200: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
                     "application/json": {
-                        data: components["schemas"]["ContactMessageResource"][];
+                        data: components["schemas"]["AuditLogResource"][];
                         links: {
                             first: string | null;
                             last: string | null;
@@ -2206,56 +1080,29 @@ export interface operations {
             };
             401: components["responses"]["AuthenticationException"];
             403: components["responses"]["AuthorizationException"];
+            422: components["responses"]["ValidationException"];
         };
     };
-    "contact-messages.show": {
+    "audit-logs.show": {
         parameters: {
             query?: never;
             header?: never;
             path: {
-                /** @description The contact message ID */
-                contactMessage: number;
+                /** @description The audit log ID */
+                auditLog: number;
             };
             cookie?: never;
         };
         requestBody?: never;
         responses: {
-            /** @description `ContactMessageResource` */
+            /** @description `AuditLogResource` */
             200: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
                     "application/json": {
-                        data: components["schemas"]["ContactMessageResource"];
-                    };
-                };
-            };
-            401: components["responses"]["AuthenticationException"];
-            403: components["responses"]["AuthorizationException"];
-            404: components["responses"]["ModelNotFoundException"];
-        };
-    };
-    "contactMessage.markRead": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                /** @description The contact message ID */
-                contactMessage: number;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description `ContactMessageResource` */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        data: components["schemas"]["ContactMessageResource"];
+                        data: components["schemas"]["AuditLogResource"];
                     };
                 };
             };
@@ -2279,393 +1126,16 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        data: string;
+                        data: {
+                            users: number;
+                            roles: number;
+                        };
+                        series: string;
                     };
                 };
             };
             401: components["responses"]["AuthenticationException"];
             403: components["responses"]["AuthorizationException"];
-        };
-    };
-    "faq.publicIndex": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Array of `FaqResource` */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        data: components["schemas"]["FaqResource"][];
-                    };
-                };
-            };
-        };
-    };
-    "faqs.index": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Array of `FaqResource` */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        data: components["schemas"]["FaqResource"][];
-                    };
-                };
-            };
-            401: components["responses"]["AuthenticationException"];
-            403: components["responses"]["AuthorizationException"];
-        };
-    };
-    "faqs.store": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["StoreFaqRequest"];
-            };
-        };
-        responses: {
-            /** @description `FaqResource` */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        data: components["schemas"]["FaqResource"];
-                    };
-                };
-            };
-            401: components["responses"]["AuthenticationException"];
-            403: components["responses"]["AuthorizationException"];
-            422: components["responses"]["ValidationException"];
-        };
-    };
-    "faqs.show": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                /** @description The faq ID */
-                faq: number;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description `FaqResource` */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        data: components["schemas"]["FaqResource"];
-                    };
-                };
-            };
-            401: components["responses"]["AuthenticationException"];
-            403: components["responses"]["AuthorizationException"];
-            404: components["responses"]["ModelNotFoundException"];
-        };
-    };
-    "faqs.update": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                /** @description The faq ID */
-                faq: number;
-            };
-            cookie?: never;
-        };
-        requestBody?: {
-            content: {
-                "application/json": components["schemas"]["UpdateFaqRequest"];
-            };
-        };
-        responses: {
-            /** @description `FaqResource` */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        data: components["schemas"]["FaqResource"];
-                    };
-                };
-            };
-            401: components["responses"]["AuthenticationException"];
-            403: components["responses"]["AuthorizationException"];
-            404: components["responses"]["ModelNotFoundException"];
-            422: components["responses"]["ValidationException"];
-        };
-    };
-    "faqs.destroy": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                /** @description The faq ID */
-                faq: number;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description No content */
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            401: components["responses"]["AuthenticationException"];
-            403: components["responses"]["AuthorizationException"];
-            404: components["responses"]["ModelNotFoundException"];
-        };
-    };
-    "galleryItem.publicIndex": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Array of `GalleryItemResource` */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        data: components["schemas"]["GalleryItemResource"][];
-                    };
-                };
-            };
-        };
-    };
-    "gallery.index": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Array of `GalleryItemResource` */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        data: components["schemas"]["GalleryItemResource"][];
-                    };
-                };
-            };
-            401: components["responses"]["AuthenticationException"];
-            403: components["responses"]["AuthorizationException"];
-        };
-    };
-    "gallery.store": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: {
-            content: {
-                "application/json": components["schemas"]["StoreGalleryItemRequest"];
-            };
-        };
-        responses: {
-            /** @description `GalleryItemResource` */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        data: components["schemas"]["GalleryItemResource"];
-                    };
-                };
-            };
-            401: components["responses"]["AuthenticationException"];
-            403: components["responses"]["AuthorizationException"];
-            422: components["responses"]["ValidationException"];
-        };
-    };
-    "gallery.show": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                /** @description The gallery item ID */
-                galleryItem: number;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description `GalleryItemResource` */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        data: components["schemas"]["GalleryItemResource"];
-                    };
-                };
-            };
-            401: components["responses"]["AuthenticationException"];
-            403: components["responses"]["AuthorizationException"];
-            404: components["responses"]["ModelNotFoundException"];
-        };
-    };
-    "gallery.update": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                /** @description The gallery item ID */
-                galleryItem: number;
-            };
-            cookie?: never;
-        };
-        requestBody?: {
-            content: {
-                "application/json": components["schemas"]["UpdateGalleryItemRequest"];
-            };
-        };
-        responses: {
-            /** @description `GalleryItemResource` */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        data: components["schemas"]["GalleryItemResource"];
-                    };
-                };
-            };
-            401: components["responses"]["AuthenticationException"];
-            403: components["responses"]["AuthorizationException"];
-            404: components["responses"]["ModelNotFoundException"];
-            422: components["responses"]["ValidationException"];
-        };
-    };
-    "gallery.destroy": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                /** @description The gallery item ID */
-                galleryItem: number;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description No content */
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            401: components["responses"]["AuthenticationException"];
-            403: components["responses"]["AuthorizationException"];
-            404: components["responses"]["ModelNotFoundException"];
-        };
-    };
-    "galleryItemImage.store": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                /** @description The gallery item ID */
-                galleryItem: number;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "multipart/form-data": components["schemas"]["StoreGalleryItemImageRequest"];
-            };
-        };
-        responses: {
-            /** @description `GalleryItemResource` */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        data: components["schemas"]["GalleryItemResource"];
-                    };
-                };
-            };
-            401: components["responses"]["AuthenticationException"];
-            403: components["responses"]["AuthorizationException"];
-            404: components["responses"]["ModelNotFoundException"];
-            422: components["responses"]["ValidationException"];
-        };
-    };
-    "galleryItemImage.destroy": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                /** @description The gallery item ID */
-                galleryItem: number;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description `GalleryItemResource` */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        data: components["schemas"]["GalleryItemResource"];
-                    };
-                };
-            };
-            401: components["responses"]["AuthenticationException"];
-            403: components["responses"]["AuthorizationException"];
-            404: components["responses"]["ModelNotFoundException"];
         };
     };
     "v1.health": {
@@ -2841,6 +1311,122 @@ export interface operations {
             401: components["responses"]["AuthenticationException"];
         };
     };
+    "meNotification.index": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            id: string;
+                            subject: unknown;
+                            body: unknown;
+                            url: unknown;
+                            /** Format: date-time */
+                            read_at: string | null;
+                            /** Format: date-time */
+                            created_at: string | null;
+                        }[];
+                        unread: number;
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+        };
+    };
+    "meNotification.readAll": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            401: components["responses"]["AuthenticationException"];
+        };
+    };
+    "meNotification.read": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                notification: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            401: components["responses"]["AuthenticationException"];
+            404: components["responses"]["ModelNotFoundException"];
+        };
+    };
+    "meSession.index": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: string[];
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+        };
+    };
+    "meSession.destroy": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                session: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            401: components["responses"]["AuthenticationException"];
+        };
+    };
     "menu.reorder": {
         parameters: {
             query?: never;
@@ -2895,6 +1481,59 @@ export interface operations {
             403: components["responses"]["AuthorizationException"];
         };
     };
+    "menu.store": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StoreMenuRequest"];
+            };
+        };
+        responses: {
+            /** @description `MenuResource` */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["MenuResource"];
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "menu.destroy": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The menu ID */
+                menu: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            404: components["responses"]["ModelNotFoundException"];
+        };
+    };
     "menu.update": {
         parameters: {
             query?: never;
@@ -2905,11 +1544,7 @@ export interface operations {
             };
             cookie?: never;
         };
-        requestBody?: {
-            content: {
-                "application/json": components["schemas"]["UpdateMenuRequest"];
-            };
-        };
+        requestBody?: never;
         responses: {
             /** @description `MenuResource` */
             200: {
@@ -2919,6 +1554,88 @@ export interface operations {
                 content: {
                     "application/json": {
                         data: components["schemas"]["MenuResource"];
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            404: components["responses"]["ModelNotFoundException"];
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "notificationTemplate.index": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Paginated set of `NotificationTemplateResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["NotificationTemplateResource"][];
+                        links: {
+                            first: string | null;
+                            last: string | null;
+                            prev: string | null;
+                            next: string | null;
+                        };
+                        meta: {
+                            current_page: number;
+                            from: number | null;
+                            last_page: number;
+                            /** @description Generated paginator links. */
+                            links: {
+                                url: string | null;
+                                label: string;
+                                active: boolean;
+                            }[];
+                            /** @description Base path for paginator generated URLs. */
+                            path: string | null;
+                            /** @description Number of items shown per page. */
+                            per_page: number;
+                            /** @description Number of the last item in the slice. */
+                            to: number | null;
+                            /** @description Total number of items being paginated. */
+                            total: number;
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+        };
+    };
+    "notificationTemplate.update": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The notification template ID */
+                notificationTemplate: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["UpdateNotificationTemplateRequest"];
+            };
+        };
+        responses: {
+            /** @description `NotificationTemplateResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["NotificationTemplateResource"];
                     };
                 };
             };
@@ -2944,470 +1661,12 @@ export interface operations {
                 content: {
                     "application/json": {
                         data: unknown[];
+                        groups: string;
                     };
                 };
             };
             401: components["responses"]["AuthenticationException"];
             403: components["responses"]["AuthorizationException"];
-        };
-    };
-    "post.publicIndex": {
-        parameters: {
-            query?: {
-                category?: string;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Paginated set of `PostResource` */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        data: (components["schemas"]["PostResource"] & Record<string, never>)[];
-                        links: {
-                            first: string | null;
-                            last: string | null;
-                            prev: string | null;
-                            next: string | null;
-                        };
-                        meta: {
-                            current_page: number;
-                            from: number | null;
-                            last_page: number;
-                            /** @description Generated paginator links. */
-                            links: {
-                                url: string | null;
-                                label: string;
-                                active: boolean;
-                            }[];
-                            /** @description Base path for paginator generated URLs. */
-                            path: string | null;
-                            /** @description Number of items shown per page. */
-                            per_page: number;
-                            /** @description Number of the last item in the slice. */
-                            to: number | null;
-                            /** @description Total number of items being paginated. */
-                            total: number;
-                        };
-                    };
-                };
-            };
-        };
-    };
-    "post.publicShow": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                slug: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description `PostResource` */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        data: components["schemas"]["PostResource"] & Record<string, never>;
-                    };
-                };
-            };
-        };
-    };
-    "posts.index": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Paginated set of `PostResource` */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        data: (components["schemas"]["PostResource"] & Record<string, never>)[];
-                        links: {
-                            first: string | null;
-                            last: string | null;
-                            prev: string | null;
-                            next: string | null;
-                        };
-                        meta: {
-                            current_page: number;
-                            from: number | null;
-                            last_page: number;
-                            /** @description Generated paginator links. */
-                            links: {
-                                url: string | null;
-                                label: string;
-                                active: boolean;
-                            }[];
-                            /** @description Base path for paginator generated URLs. */
-                            path: string | null;
-                            /** @description Number of items shown per page. */
-                            per_page: number;
-                            /** @description Number of the last item in the slice. */
-                            to: number | null;
-                            /** @description Total number of items being paginated. */
-                            total: number;
-                        };
-                    };
-                };
-            };
-            401: components["responses"]["AuthenticationException"];
-            403: components["responses"]["AuthorizationException"];
-        };
-    };
-    "posts.store": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["StorePostRequest"];
-            };
-        };
-        responses: {
-            /** @description `PostResource` */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        data: components["schemas"]["PostResource"] & Record<string, never>;
-                    };
-                };
-            };
-            401: components["responses"]["AuthenticationException"];
-            403: components["responses"]["AuthorizationException"];
-            422: components["responses"]["ValidationException"];
-        };
-    };
-    "posts.show": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                /** @description The post ID */
-                post: number;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description `PostResource` */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        data: components["schemas"]["PostResource"] & Record<string, never>;
-                    };
-                };
-            };
-            401: components["responses"]["AuthenticationException"];
-            403: components["responses"]["AuthorizationException"];
-            404: components["responses"]["ModelNotFoundException"];
-        };
-    };
-    "posts.update": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                /** @description The post ID */
-                post: number;
-            };
-            cookie?: never;
-        };
-        requestBody?: {
-            content: {
-                "application/json": components["schemas"]["UpdatePostRequest"];
-            };
-        };
-        responses: {
-            /** @description `PostResource` */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        data: components["schemas"]["PostResource"] & Record<string, never>;
-                    };
-                };
-            };
-            401: components["responses"]["AuthenticationException"];
-            403: components["responses"]["AuthorizationException"];
-            404: components["responses"]["ModelNotFoundException"];
-            422: components["responses"]["ValidationException"];
-        };
-    };
-    "posts.destroy": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                /** @description The post ID */
-                post: number;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description No content */
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            401: components["responses"]["AuthenticationException"];
-            403: components["responses"]["AuthorizationException"];
-            404: components["responses"]["ModelNotFoundException"];
-        };
-    };
-    "postImage.store": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                /** @description The post ID */
-                post: number;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "multipart/form-data": components["schemas"]["StorePostImageRequest"];
-            };
-        };
-        responses: {
-            /** @description `PostResource` */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        data: components["schemas"]["PostResource"];
-                    };
-                };
-            };
-            401: components["responses"]["AuthenticationException"];
-            403: components["responses"]["AuthorizationException"];
-            404: components["responses"]["ModelNotFoundException"];
-            422: components["responses"]["ValidationException"];
-        };
-    };
-    "postImage.destroy": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                /** @description The post ID */
-                post: number;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description `PostResource` */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        data: components["schemas"]["PostResource"];
-                    };
-                };
-            };
-            401: components["responses"]["AuthenticationException"];
-            403: components["responses"]["AuthorizationException"];
-            404: components["responses"]["ModelNotFoundException"];
-        };
-    };
-    "pricing.publicIndex": {
-        parameters: {
-            query?: {
-                service_id?: number;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Array of `PricingResource` */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        data: (components["schemas"]["PricingResource"] & Record<string, never>)[];
-                    };
-                };
-            };
-        };
-    };
-    "pricing.index": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Array of `PricingResource` */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        data: (components["schemas"]["PricingResource"] & Record<string, never>)[];
-                    };
-                };
-            };
-            401: components["responses"]["AuthenticationException"];
-            403: components["responses"]["AuthorizationException"];
-        };
-    };
-    "pricing.store": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["StorePricingRequest"];
-            };
-        };
-        responses: {
-            /** @description `PricingResource` */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        data: components["schemas"]["PricingResource"] & Record<string, never>;
-                    };
-                };
-            };
-            401: components["responses"]["AuthenticationException"];
-            403: components["responses"]["AuthorizationException"];
-            422: components["responses"]["ValidationException"];
-        };
-    };
-    "pricing.show": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                /** @description The pricing ID */
-                pricing: number;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description `PricingResource` */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        data: components["schemas"]["PricingResource"] & Record<string, never>;
-                    };
-                };
-            };
-            401: components["responses"]["AuthenticationException"];
-            403: components["responses"]["AuthorizationException"];
-            404: components["responses"]["ModelNotFoundException"];
-        };
-    };
-    "pricing.update": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                /** @description The pricing ID */
-                pricing: number;
-            };
-            cookie?: never;
-        };
-        requestBody?: {
-            content: {
-                "application/json": components["schemas"]["UpdatePricingRequest"];
-            };
-        };
-        responses: {
-            /** @description `PricingResource` */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        data: components["schemas"]["PricingResource"] & Record<string, never>;
-                    };
-                };
-            };
-            401: components["responses"]["AuthenticationException"];
-            403: components["responses"]["AuthorizationException"];
-            404: components["responses"]["ModelNotFoundException"];
-            422: components["responses"]["ValidationException"];
-        };
-    };
-    "pricing.destroy": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                /** @description The pricing ID */
-                pricing: number;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description No content */
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            401: components["responses"]["AuthenticationException"];
-            403: components["responses"]["AuthorizationException"];
-            404: components["responses"]["ModelNotFoundException"];
         };
     };
     "roles.index": {
@@ -3546,663 +1805,21 @@ export interface operations {
             401: components["responses"]["AuthenticationException"];
             403: components["responses"]["AuthorizationException"];
             404: components["responses"]["ModelNotFoundException"];
-        };
-    };
-    "section.publicIndex": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Array of `SectionResource` */
-            200: {
+            /** @description An error */
+            409: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
                     "application/json": {
-                        data: components["schemas"]["SectionResource"][];
+                        /**
+                         * @description Error overview.
+                         * @example This role is still assigned to users.
+                         */
+                        message: string;
                     };
                 };
             };
-        };
-    };
-    "section.reorder": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["ReorderSectionsRequest"];
-            };
-        };
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        data: {
-                            reordered: number;
-                        };
-                    };
-                };
-            };
-            401: components["responses"]["AuthenticationException"];
-            403: components["responses"]["AuthorizationException"];
-            422: components["responses"]["ValidationException"];
-        };
-    };
-    "sections.index": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Array of `SectionResource` */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        data: components["schemas"]["SectionResource"][];
-                    };
-                };
-            };
-            401: components["responses"]["AuthenticationException"];
-            403: components["responses"]["AuthorizationException"];
-        };
-    };
-    "sections.show": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                /** @description The section ID */
-                section: number;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description `SectionResource` */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        data: components["schemas"]["SectionResource"];
-                    };
-                };
-            };
-            401: components["responses"]["AuthenticationException"];
-            403: components["responses"]["AuthorizationException"];
-            404: components["responses"]["ModelNotFoundException"];
-        };
-    };
-    "sections.update": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                /** @description The section ID */
-                section: number;
-            };
-            cookie?: never;
-        };
-        requestBody?: {
-            content: {
-                "application/json": components["schemas"]["UpdateSectionRequest"];
-            };
-        };
-        responses: {
-            /** @description `SectionResource` */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        data: components["schemas"]["SectionResource"];
-                    };
-                };
-            };
-            401: components["responses"]["AuthenticationException"];
-            403: components["responses"]["AuthorizationException"];
-            404: components["responses"]["ModelNotFoundException"];
-            422: components["responses"]["ValidationException"];
-        };
-    };
-    "sectionImage.store": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                /** @description The section ID */
-                section: number;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "multipart/form-data": components["schemas"]["StoreSectionImageRequest"];
-            };
-        };
-        responses: {
-            /** @description `SectionResource` */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        data: components["schemas"]["SectionResource"];
-                    };
-                };
-            };
-            401: components["responses"]["AuthenticationException"];
-            403: components["responses"]["AuthorizationException"];
-            404: components["responses"]["ModelNotFoundException"];
-            422: components["responses"]["ValidationException"];
-        };
-    };
-    "sectionImage.destroy": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                /** @description The section ID */
-                section: number;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description `SectionResource` */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        data: components["schemas"]["SectionResource"];
-                    };
-                };
-            };
-            401: components["responses"]["AuthenticationException"];
-            403: components["responses"]["AuthorizationException"];
-            404: components["responses"]["ModelNotFoundException"];
-        };
-    };
-    "v1.sectionPanel.show_21": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description `SectionResource` */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        data: components["schemas"]["SectionResource"];
-                    };
-                };
-            };
-            401: components["responses"]["AuthenticationException"];
-            403: components["responses"]["AuthorizationException"];
-        };
-    };
-    "v1.sectionPanel.update_22": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: {
-            content: {
-                "application/json": components["schemas"]["UpdateSectionPanelRequest"];
-            };
-        };
-        responses: {
-            /** @description `SectionResource` */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        data: components["schemas"]["SectionResource"];
-                    };
-                };
-            };
-            401: components["responses"]["AuthenticationException"];
-            403: components["responses"]["AuthorizationException"];
-            422: components["responses"]["ValidationException"];
-        };
-    };
-    "v1.sectionPanel.storeImage_23": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "multipart/form-data": components["schemas"]["StoreSectionPanelImageRequest"];
-            };
-        };
-        responses: {
-            /** @description `SectionResource` */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        data: components["schemas"]["SectionResource"];
-                    };
-                };
-            };
-            401: components["responses"]["AuthenticationException"];
-            403: components["responses"]["AuthorizationException"];
-            422: components["responses"]["ValidationException"];
-        };
-    };
-    "v1.sectionPanel.destroyImage_24": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description `SectionResource` */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        data: components["schemas"]["SectionResource"];
-                    };
-                };
-            };
-            401: components["responses"]["AuthenticationException"];
-            403: components["responses"]["AuthorizationException"];
-        };
-    };
-    "v1.sectionPanel.show_25": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description `SectionResource` */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        data: components["schemas"]["SectionResource"];
-                    };
-                };
-            };
-            401: components["responses"]["AuthenticationException"];
-            403: components["responses"]["AuthorizationException"];
-        };
-    };
-    "v1.sectionPanel.update_26": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: {
-            content: {
-                "application/json": components["schemas"]["UpdateSectionPanelRequest"];
-            };
-        };
-        responses: {
-            /** @description `SectionResource` */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        data: components["schemas"]["SectionResource"];
-                    };
-                };
-            };
-            401: components["responses"]["AuthenticationException"];
-            403: components["responses"]["AuthorizationException"];
-            422: components["responses"]["ValidationException"];
-        };
-    };
-    "v1.sectionPanel.storeImage_27": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "multipart/form-data": components["schemas"]["StoreSectionPanelImageRequest"];
-            };
-        };
-        responses: {
-            /** @description `SectionResource` */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        data: components["schemas"]["SectionResource"];
-                    };
-                };
-            };
-            401: components["responses"]["AuthenticationException"];
-            403: components["responses"]["AuthorizationException"];
-            422: components["responses"]["ValidationException"];
-        };
-    };
-    "v1.sectionPanel.destroyImage_28": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description `SectionResource` */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        data: components["schemas"]["SectionResource"];
-                    };
-                };
-            };
-            401: components["responses"]["AuthenticationException"];
-            403: components["responses"]["AuthorizationException"];
-        };
-    };
-    "service.publicIndex": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Array of `ServiceResource` */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        data: components["schemas"]["ServiceResource"][];
-                    };
-                };
-            };
-        };
-    };
-    "service.publicShow": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                /** @description The service ID */
-                service: number;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description `ServiceResource` */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        data: components["schemas"]["ServiceResource"];
-                    };
-                };
-            };
-            404: components["responses"]["ModelNotFoundException"];
-        };
-    };
-    "services.index": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Array of `ServiceResource` */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        data: components["schemas"]["ServiceResource"][];
-                    };
-                };
-            };
-            401: components["responses"]["AuthenticationException"];
-            403: components["responses"]["AuthorizationException"];
-        };
-    };
-    "services.store": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["StoreServiceRequest"];
-            };
-        };
-        responses: {
-            /** @description `ServiceResource` */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        data: components["schemas"]["ServiceResource"];
-                    };
-                };
-            };
-            401: components["responses"]["AuthenticationException"];
-            403: components["responses"]["AuthorizationException"];
-            422: components["responses"]["ValidationException"];
-        };
-    };
-    "services.show": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                /** @description The service ID */
-                service: number;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description `ServiceResource` */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        data: components["schemas"]["ServiceResource"];
-                    };
-                };
-            };
-            401: components["responses"]["AuthenticationException"];
-            403: components["responses"]["AuthorizationException"];
-            404: components["responses"]["ModelNotFoundException"];
-        };
-    };
-    "services.update": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                /** @description The service ID */
-                service: number;
-            };
-            cookie?: never;
-        };
-        requestBody?: {
-            content: {
-                "application/json": components["schemas"]["UpdateServiceRequest"];
-            };
-        };
-        responses: {
-            /** @description `ServiceResource` */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        data: components["schemas"]["ServiceResource"];
-                    };
-                };
-            };
-            401: components["responses"]["AuthenticationException"];
-            403: components["responses"]["AuthorizationException"];
-            404: components["responses"]["ModelNotFoundException"];
-            422: components["responses"]["ValidationException"];
-        };
-    };
-    "services.destroy": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                /** @description The service ID */
-                service: number;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description No content */
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            401: components["responses"]["AuthenticationException"];
-            403: components["responses"]["AuthorizationException"];
-            404: components["responses"]["ModelNotFoundException"];
-        };
-    };
-    "serviceImage.store": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                /** @description The service ID */
-                service: number;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "multipart/form-data": components["schemas"]["StoreServiceImageRequest"];
-            };
-        };
-        responses: {
-            /** @description `ServiceResource` */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        data: components["schemas"]["ServiceResource"];
-                    };
-                };
-            };
-            401: components["responses"]["AuthenticationException"];
-            403: components["responses"]["AuthorizationException"];
-            404: components["responses"]["ModelNotFoundException"];
-            422: components["responses"]["ValidationException"];
-        };
-    };
-    "serviceImage.destroy": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                /** @description The service ID */
-                service: number;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description `ServiceResource` */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        data: components["schemas"]["ServiceResource"];
-                    };
-                };
-            };
-            401: components["responses"]["AuthenticationException"];
-            403: components["responses"]["AuthorizationException"];
-            404: components["responses"]["ModelNotFoundException"];
         };
     };
     "setting.publicShow": {
@@ -4386,448 +2003,6 @@ export interface operations {
             403: components["responses"]["AuthorizationException"];
         };
     };
-    "teamMember.publicIndex": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Array of `TeamMemberResource` */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        data: components["schemas"]["TeamMemberResource"][];
-                    };
-                };
-            };
-        };
-    };
-    "team.index": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Array of `TeamMemberResource` */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        data: components["schemas"]["TeamMemberResource"][];
-                    };
-                };
-            };
-            401: components["responses"]["AuthenticationException"];
-            403: components["responses"]["AuthorizationException"];
-        };
-    };
-    "team.store": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["StoreTeamMemberRequest"];
-            };
-        };
-        responses: {
-            /** @description `TeamMemberResource` */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        data: components["schemas"]["TeamMemberResource"];
-                    };
-                };
-            };
-            401: components["responses"]["AuthenticationException"];
-            403: components["responses"]["AuthorizationException"];
-            422: components["responses"]["ValidationException"];
-        };
-    };
-    "team.show": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                /** @description The team member ID */
-                teamMember: number;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description `TeamMemberResource` */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        data: components["schemas"]["TeamMemberResource"];
-                    };
-                };
-            };
-            401: components["responses"]["AuthenticationException"];
-            403: components["responses"]["AuthorizationException"];
-            404: components["responses"]["ModelNotFoundException"];
-        };
-    };
-    "team.update": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                /** @description The team member ID */
-                teamMember: number;
-            };
-            cookie?: never;
-        };
-        requestBody?: {
-            content: {
-                "application/json": components["schemas"]["UpdateTeamMemberRequest"];
-            };
-        };
-        responses: {
-            /** @description `TeamMemberResource` */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        data: components["schemas"]["TeamMemberResource"];
-                    };
-                };
-            };
-            401: components["responses"]["AuthenticationException"];
-            403: components["responses"]["AuthorizationException"];
-            404: components["responses"]["ModelNotFoundException"];
-            422: components["responses"]["ValidationException"];
-        };
-    };
-    "team.destroy": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                /** @description The team member ID */
-                teamMember: number;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description No content */
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            401: components["responses"]["AuthenticationException"];
-            403: components["responses"]["AuthorizationException"];
-            404: components["responses"]["ModelNotFoundException"];
-        };
-    };
-    "teamMemberImage.store": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                /** @description The team member ID */
-                teamMember: number;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "multipart/form-data": components["schemas"]["StoreTeamMemberImageRequest"];
-            };
-        };
-        responses: {
-            /** @description `TeamMemberResource` */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        data: components["schemas"]["TeamMemberResource"];
-                    };
-                };
-            };
-            401: components["responses"]["AuthenticationException"];
-            403: components["responses"]["AuthorizationException"];
-            404: components["responses"]["ModelNotFoundException"];
-            422: components["responses"]["ValidationException"];
-        };
-    };
-    "teamMemberImage.destroy": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                /** @description The team member ID */
-                teamMember: number;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description `TeamMemberResource` */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        data: components["schemas"]["TeamMemberResource"];
-                    };
-                };
-            };
-            401: components["responses"]["AuthenticationException"];
-            403: components["responses"]["AuthorizationException"];
-            404: components["responses"]["ModelNotFoundException"];
-        };
-    };
-    "testimonial.publicIndex": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Array of `TestimonialResource` */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        data: components["schemas"]["TestimonialResource"][];
-                    };
-                };
-            };
-        };
-    };
-    "testimonials.index": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Array of `TestimonialResource` */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        data: components["schemas"]["TestimonialResource"][];
-                    };
-                };
-            };
-            401: components["responses"]["AuthenticationException"];
-            403: components["responses"]["AuthorizationException"];
-        };
-    };
-    "testimonials.store": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["StoreTestimonialRequest"];
-            };
-        };
-        responses: {
-            /** @description `TestimonialResource` */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        data: components["schemas"]["TestimonialResource"];
-                    };
-                };
-            };
-            401: components["responses"]["AuthenticationException"];
-            403: components["responses"]["AuthorizationException"];
-            422: components["responses"]["ValidationException"];
-        };
-    };
-    "testimonials.show": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                /** @description The testimonial ID */
-                testimonial: number;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description `TestimonialResource` */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        data: components["schemas"]["TestimonialResource"];
-                    };
-                };
-            };
-            401: components["responses"]["AuthenticationException"];
-            403: components["responses"]["AuthorizationException"];
-            404: components["responses"]["ModelNotFoundException"];
-        };
-    };
-    "testimonials.update": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                /** @description The testimonial ID */
-                testimonial: number;
-            };
-            cookie?: never;
-        };
-        requestBody?: {
-            content: {
-                "application/json": components["schemas"]["UpdateTestimonialRequest"];
-            };
-        };
-        responses: {
-            /** @description `TestimonialResource` */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        data: components["schemas"]["TestimonialResource"];
-                    };
-                };
-            };
-            401: components["responses"]["AuthenticationException"];
-            403: components["responses"]["AuthorizationException"];
-            404: components["responses"]["ModelNotFoundException"];
-            422: components["responses"]["ValidationException"];
-        };
-    };
-    "testimonials.destroy": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                /** @description The testimonial ID */
-                testimonial: number;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description No content */
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            401: components["responses"]["AuthenticationException"];
-            403: components["responses"]["AuthorizationException"];
-            404: components["responses"]["ModelNotFoundException"];
-        };
-    };
-    "testimonialImage.store": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                /** @description The testimonial ID */
-                testimonial: number;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "multipart/form-data": components["schemas"]["StoreTestimonialImageRequest"];
-            };
-        };
-        responses: {
-            /** @description `TestimonialResource` */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        data: components["schemas"]["TestimonialResource"];
-                    };
-                };
-            };
-            401: components["responses"]["AuthenticationException"];
-            403: components["responses"]["AuthorizationException"];
-            404: components["responses"]["ModelNotFoundException"];
-            422: components["responses"]["ValidationException"];
-        };
-    };
-    "testimonialImage.destroy": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                /** @description The testimonial ID */
-                testimonial: number;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description `TestimonialResource` */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        data: components["schemas"]["TestimonialResource"];
-                    };
-                };
-            };
-            401: components["responses"]["AuthenticationException"];
-            403: components["responses"]["AuthorizationException"];
-            404: components["responses"]["ModelNotFoundException"];
-        };
-    };
     "users.index": {
         parameters: {
             query?: never;
@@ -4989,6 +2164,144 @@ export interface operations {
             401: components["responses"]["AuthenticationException"];
             403: components["responses"]["AuthorizationException"];
             404: components["responses"]["ModelNotFoundException"];
+        };
+    };
+    "userCsv.export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    "Transfer-Encoding": "chunked";
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/csv; charset=UTF-8": string;
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+        };
+    };
+    "userCsv.import": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": {
+                    /**
+                     * Format: binary
+                     * @description Maximum file size: 1024 kilobytes.
+                     */
+                    file: string;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": string;
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "userSession.index": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The user ID */
+                user: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: string[];
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            404: components["responses"]["ModelNotFoundException"];
+        };
+    };
+    "userSession.destroy": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The user ID */
+                user: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            404: components["responses"]["ModelNotFoundException"];
+        };
+    };
+    "v1.userStatus": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The user ID */
+                user: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateUserStatusRequest"];
+            };
+        };
+        responses: {
+            /** @description `UserResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["UserResource"];
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            404: components["responses"]["ModelNotFoundException"];
+            422: components["responses"]["ValidationException"];
         };
     };
 }

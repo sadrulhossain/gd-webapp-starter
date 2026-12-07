@@ -42,6 +42,10 @@ return [
         'audit' => [
             'view' => 'View the audit log',
         ],
+        'notification_templates' => [
+            'view' => 'View notification templates',
+            'update' => 'Edit notification templates',
+        ],
         // <make:module permissions> new modules are added above this line
     ],
 

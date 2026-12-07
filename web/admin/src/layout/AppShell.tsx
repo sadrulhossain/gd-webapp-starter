@@ -4,6 +4,7 @@ import { signOut } from '../auth/signOut'
 import { useAuth } from '../auth/store'
 import { Brand } from '../components/Brand'
 import { Icon } from '../components/Icon'
+import { NotificationBell } from '../components/NotificationBell'
 import { ThemeToggle } from '../components/ThemeToggle'
 import { ToastHost } from '../components/Toast'
 import { useFavicon } from '../lib/branding'
@@ -59,7 +60,7 @@ function MenuNode({ item, collapsed, open, onToggle, nested = false }: { item: M
         >
           <Icon name={item.icon ?? GROUP_ICONS[(item.title ?? '').toLowerCase()] ?? 'folder'} className="size-[18px]" />
           <span className="flex-1 truncate">{item.title}</span>
-          <span className="rounded-full bg-black/10 px-1.5 text-[11px] leading-5 font-semibold dark:bg-white/10">{item.children.length}</span>
+          <span className="rounded-full bg-black/10 px-1.5 text-[10px] leading-5 font-semibold dark:bg-white/10">{item.children.length}</span>
           <Icon name="chevron-right" className={`size-4 shrink-0 transition-transform duration-200 ${expanded ? 'rotate-90' : ''}`} />
         </button>
         <div id={`menu-group-${item.id}`} className={`grid transition-[grid-template-rows] duration-200 ease-out ${expanded ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]'}`}>
@@ -80,7 +81,7 @@ function MenuNode({ item, collapsed, open, onToggle, nested = false }: { item: M
         to={item.path ?? '/'}
         end={item.path === '/'}
         title={collapsed ? (item.title ?? undefined) : undefined}
-        className={({ isActive }) => `${navLink} ${nested ? '!py-1.5 text-[0.95rem]' : ''} ${collapsed ? 'justify-center' : ''} ${isActive ? navActive : ''}`}
+        className={({ isActive }) => `${navLink} ${nested ? '!py-1.5 text-[0.8125rem]' : ''} ${collapsed ? 'justify-center' : ''} ${isActive ? navActive : ''}`}
       >
         <Icon name={item.icon} className="size-[18px]" />
         <span className={collapsed ? 'sr-only' : 'truncate'}>{item.title}</span>
@@ -238,6 +239,7 @@ export function AppShell() {
           </button>
           <div className="ml-auto flex items-center gap-1">
             <ThemeToggle />
+            <NotificationBell />
             <UserMenu />
           </div>
         </header>
