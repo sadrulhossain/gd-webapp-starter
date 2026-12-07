@@ -6,7 +6,7 @@ Dependencies not listed here must not be added (CLAUDE.md rule 2).
 | Component | Pin | Floor | Source | Date | Docker Hub |
 |-----------|-----|-------|--------|------|------------|
 | PHP | 8.5.12 | 8.5.12 | https://www.php.net/releases/8.5/en.php | 2026-11-11 | `php:8.5.12-{cli,fpm}-alpine` exists |
-| Laravel | 13.29.0 (`^13.29`) | >=13.29.0 | https://github.com/laravel/framework/releases/tag/v13.29.0 | 2026-11-11 | n/a (v13.39.0 is current) |
+| Laravel | 13.44.1 (`^13.44.1`) | >=13.44.1 | https://github.com/laravel/framework/releases/tag/v13.44.1 | 2026-12-07 | n/a (raised for CVE-2026-142610) |
 | Node.js 24 LTS "Krypton" | 24.22.3 | 24.22.3 | https://nodejs.org/en/blog/vulnerability/november-2026-security-releases | 2026-11-11 | `node:24.22.3-alpine` exists (pulled 2026-11-12) |
 | nginx | 1.30.6 | 1.30.6 | https://nginx.org/en/CHANGES-1.30 | 2026-11-11 | `nginx:1.30.6-alpine` exists |
 | PostgreSQL | 18.6 | 18.6 | https://hub.docker.com/_/postgres/tags?name=18.6-alpine | 2026-11-22 | `postgres:18.6-alpine` exists (18.7 also exists; bump deliberately) |

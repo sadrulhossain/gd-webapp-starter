@@ -1,5 +1,5 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { useState, type ReactNode } from 'react'
+import { useCallback, useState, type ReactNode } from 'react'
 import { ApiError } from '@gd/api-client'
 import { api } from '../api'
 import { useAuth } from '../auth/store'
@@ -12,6 +12,10 @@ import { ImagePanel } from './ImagePanel'
 import { DataTable, type Column } from './DataTable'
 import { FormField, type FieldOption, type FieldType } from './FormField'
 import { toast } from './Toast'
+import { AttachmentPanel } from './AttachmentPanel'
+import { CsvImport } from './CsvImport'
+import { ListToolbar, type ListFilter } from './ListToolbar'
+import { downloadFile } from '../lib/download'
 import { IconButton } from './IconButton'
 
 export type Row = Record<string, unknown> & { id: number }
@@ -75,6 +79,13 @@ export interface CrudConfig {
   /** The rows have an image at `${endpoint}/${id}/image` (POST to replace, DELETE to remove); shown in the edit form. */
   image?: boolean
   reorder?: { endpoint: string; group?: (row: Row) => unknown }
+  /** The API accepts `?search=` on this list. */
+  search?: boolean
+  filters?: ListFilter[]
+  /** `export`: GET `${endpoint}/export`. `import`: the columns of POST `${endpoint}/import` (needs `${key}.create`). */
+  csv?: { export?: boolean; import?: string[] }
+  /** Key in the API's config/attachments.php: the edit form lists and uploads the record's files. */
+  attachments?: string
 }
 
 /** Forms with rich text or many fields get a wider dialog. */
@@ -88,6 +99,13 @@ export function CrudPage({ config }: { config: CrudConfig }) {
   const queryClient = useQueryClient()
   const can = useAuth((s) => s.can)
   const [page, setPage] = useState(1)
+  const [query, setQuery] = useState<Record<string, string>>({})
+  const [importing, setImporting] = useState(false)
+  // A new search, filter or sort starts again at the first page.
+  const setParam = useCallback((name: string, value: string) => {
+    setQuery((q) => ({ ...q, [name]: value }))
+    setPage(1)
+  }, [])
   const [editing, setEditing] = useState<Row | 'new' | null>(null)
   const [deleting, setDeleting] = useState<Row | null>(null)
   const [acting, setActing] = useState<{ action: RowAction; row: Row } | null>(null)
@@ -96,11 +114,12 @@ export function CrudPage({ config }: { config: CrudConfig }) {
   const canUpdate = can(`${config.key}.update`)
   const canDelete = config.canDelete !== false && can(`${config.key}.delete`)
 
-  const listKey = ['crud', config.endpoint, page]
+  const listKey = ['crud', config.endpoint, page, query]
+  const params = Object.fromEntries(Object.entries(query).filter(([, v]) => v !== ''))
   const list = useQuery({
     queryKey: listKey,
     placeholderData: keepPreviousData,
-    queryFn: async () => (await api.request('GET', config.endpoint, { query: { page } })) as Listing<Row>,
+    queryFn: async () => (await api.request('GET', config.endpoint, { query: { page, ...params } })) as Listing<Row>,
   })
 
   const move = useMutation({
@@ -172,6 +191,15 @@ export function CrudPage({ config }: { config: CrudConfig }) {
         )}
       </header>
 
+      <ListToolbar
+        search={config.search ?? false}
+        filters={config.filters}
+        values={query}
+        onChange={setParam}
+        onExport={config.csv?.export ? () => void downloadFile(`${config.endpoint}/export`, `${config.key}.csv`, params).catch(() => toast.error('Export failed')) : undefined}
+        onImport={config.csv?.import && canCreate ? () => setImporting(true) : undefined}
+      />
+
       {list.isError ? (
         <p role="alert" className="text-danger">
           Could not load {config.title.toLowerCase()}.
@@ -184,6 +212,8 @@ export function CrudPage({ config }: { config: CrudConfig }) {
           loading={list.isPending}
           actions={canUpdate || canDelete || (config.rowActions?.length ?? 0) > 0 ? actions : undefined}
           onDropRow={config.reorder && canUpdate ? onDropRow : undefined}
+          sort={query.sort}
+          onSort={(sort) => setParam('sort', sort)}
         />
       )}
 
@@ -211,6 +241,19 @@ export function CrudPage({ config }: { config: CrudConfig }) {
           />
         )}
       </Modal>
+
+      {config.csv?.import && (
+        <Modal open={importing} title="Import CSV" onClose={() => setImporting(false)}>
+          <CsvImport
+            endpoint={`${config.endpoint}/import`}
+            columns={config.csv.import}
+            onDone={() => {
+              setImporting(false)
+              void refresh()
+            }}
+          />
+        </Modal>
+      )}
 
       <ConfirmDialog
         open={acting !== null}
@@ -290,6 +333,7 @@ function CrudForm({ config, row, onDone, onCancel }: { config: CrudConfig; row: 
         ) : (
           <p className="text-sm text-ink-muted">Save first, then add an image.</p>
         ))}
+      {config.attachments && row && <AttachmentPanel type={config.attachments} id={row.id} canEdit />}
       <div className="flex justify-end gap-2 pt-2">
         <IconButton showText variant="secondary" icon="x" label="Cancel" onClick={onCancel} />
         <IconButton showText type="submit" variant="primary" icon="save" label="Save" disabled={save.isPending} />

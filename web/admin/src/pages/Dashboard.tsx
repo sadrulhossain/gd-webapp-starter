@@ -2,6 +2,7 @@ import { useQuery } from '@tanstack/react-query'
 import { Link } from 'react-router'
 import { api } from '../api'
 import { useAuth } from '../auth/store'
+import { ActivityFeed } from '../components/ActivityFeed'
 import { Icon } from '../components/Icon'
 
 /** Dashboard card order: key => [label, admin path, icon]. The API only returns counts the user may see. */
@@ -45,6 +46,8 @@ export function Dashboard() {
             </Link>
           ))}
       </div>
+
+      <ActivityFeed />
     </section>
   )
 }

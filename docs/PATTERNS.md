@@ -117,3 +117,14 @@ singleton reference: Settings. Paths below are relative to `api/app` unless note
   A new anonymous route joins the `public` group in `routes/api.php`.
 - **Admin screens**: a CRUD module is one entry in `web/admin/src/modules.tsx`. `rowActions` add buttons per row, `rowCanEdit` / `rowCanDelete` refine permissions per row, a field's `when` hides it
   (and keeps it out of the request), `optionsFrom.filter` narrows fetched options. Pages that are not CRUD (audit log, settings) get their own route in `router.tsx`.
+
+## Platform services (U3)
+- **Lists**: `ListQuery::apply($query, $request, search: [...], sortable: [...], filters: [...])` gives `search`, `sort` / `-sort`, filters and `per_page` (max 100). Put it in one `<Module>List` class (see `UserList`) so the list and its export match.
+  Admin: `search: true`, `filters`, and `sortable: true` on columns in the module config.
+- **CSV out**: `Csv::download($name, $headers, $query->lazy()->map(...))` (UTF-8 BOM, formula cells neutralised). Admin: `csv: { export: true }`.
+- **CSV in**: `CsvImport::run($file, $rules, $save, unique: [...])`, all or nothing with a line-by-line report; answer 422 when `errors` is not empty (see `UserCsvController`). Admin: `csv: { import: ['column', ...] }`.
+  Register `<resource>/export` and `<resource>/import` before the resource route.
+- **Attachments**: implement `Attachable` and `use HasAttachments` on the model and a key in `config/attachments.php`. Reading needs the model's `view` policy, changing needs `update`. Files are private (nginx refuses `/uploads/private/`).
+  Admin: `attachments: '<key>'` on the module config.
+- **Notifications**: declare a template in `config/notification_templates.php`, seed (`NotificationsModuleSeeder`), then `Notify::send($users, 'key', ['name' => ...], '/admin-path')`. Queued; in-app and email follow the template's switches.
+- **Activity feed**: `<ActivityFeed />` or `<ActivityFeed type="User" id={1} />`; reads the audit log and shows only with `audit.view`.
