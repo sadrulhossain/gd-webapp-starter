@@ -48,4 +48,4 @@ Each phase has its own branch `feature/phase-<no>-<task-name>`, merged manually 
 | [ ] | U1 | Redis (not started) | `feature/phase-u1-redis` |
 | [ ] | U2 | Authenticated portal skeleton (not started) | `feature/phase-u2-portal-skeleton` |
 | [x] | U3 | Platform services: notifications, attachments, CSV, data table, activity feed | `feature/phase-u3-platform-services` |
-| [ ] | U4 | Charts and printing, including QR labels | `feature/phase-u4-charts-printing` |
+| [x] | U4 | Charts and printing, including QR labels | `feature/phase-u4-charts-printing` |

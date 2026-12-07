@@ -36,6 +36,7 @@ Dependencies not listed here must not be added (CLAUDE.md rule 2).
 | @tiptap/pm | 3.33.1 | 3.33.1 | https://www.npmjs.com/package/@tiptap/pm/v/3.33.1 | 2026-11-13 | n/a (npm) |
 | @axe-core/playwright | 4.14.0 | 4.14.0 | https://www.npmjs.com/package/@axe-core/playwright/v/4.14.0 | 2026-11-13 | n/a (npm; devDependency of web/portal, pulls axe-core ~4.14.0) |
 | @tiptap/starter-kit | 3.33.1 | 3.33.1 | https://www.npmjs.com/package/@tiptap/starter-kit/v/3.33.1 | 2026-11-13 | n/a (npm) |
+| qrcode-generator | 2.0.4 | 2.0.4 | https://www.npmjs.com/package/qrcode-generator/v/2.0.4 | 2026-12-07 | n/a (npm; MIT, no dependencies) |
 
 ## Tools run on demand (not dependencies)
 - Trivy: `aquasec/trivy:latest` via `docker run`, HIGH and CRITICAL image scans (docs/SECURITY.md). Lighthouse 13.6.0 via `npx` in the Playwright container. Neither is installed in the repo.

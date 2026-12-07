@@ -88,6 +88,7 @@ export interface paths {
         /**
          * Dashboard counts
          * @description Row counts for every module the user may view. Modules the user cannot view are left out.
+         *     With `audit.view`, `series.changes_by_day` counts audit entries for each of the last 14 days.
          */
         get: operations["v1.dashboard"];
         put?: never;
@@ -1129,6 +1130,7 @@ export interface operations {
                             users: number;
                             roles: number;
                         };
+                        series: string;
                     };
                 };
             };

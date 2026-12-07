@@ -496,7 +496,7 @@
         "/v1/dashboard": {
             "get": {
                 "operationId": "v1.dashboard",
-                "description": "Row counts for every module the user may view. Modules the user cannot view are left out.",
+                "description": "Row counts for every module the user may view. Modules the user cannot view are left out.\nWith `audit.view`, `series.changes_by_day` counts audit entries for each of the last 14 days.",
                 "summary": "Dashboard counts",
                 "tags": [
                     "Dashboard"
@@ -525,10 +525,14 @@
                                                 "users",
                                                 "roles"
                                             ]
+                                        },
+                                        "series": {
+                                            "type": "string"
                                         }
                                     },
                                     "required": [
-                                        "data"
+                                        "data",
+                                        "series"
                                     ]
                                 }
                             }

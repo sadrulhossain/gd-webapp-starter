@@ -23,6 +23,7 @@ export const modules: CrudConfig[] = [
     filters: [{ name: 'status', label: 'Status', options: [{ value: 'active', label: 'Active' }, { value: 'suspended', label: 'Suspended' }] }],
     csv: { export: true, import: ['name', 'email', 'password'] },
     attachments: 'user',
+    labels: (r) => ({ code: `USER:${r.id}`, title: String(r.name), lines: [String(r.email)] }),
     rowLabel: (r) => String(r.email),
     // The API refuses to edit or delete a superadmin; the buttons are simply not offered.
     rowCanEdit: (r) => !r.is_superadmin,

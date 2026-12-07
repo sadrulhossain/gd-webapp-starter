@@ -16,6 +16,7 @@ export function ListToolbar({
   onChange,
   onExport,
   onImport,
+  onLabels,
 }: {
   search: boolean
   filters?: ListFilter[]
@@ -23,6 +24,7 @@ export function ListToolbar({
   onChange: (name: string, value: string) => void
   onExport?: () => void
   onImport?: () => void
+  onLabels?: () => void
 }) {
   const [term, setTerm] = useState(values.search ?? '')
 
@@ -33,7 +35,7 @@ export function ListToolbar({
     return () => clearTimeout(timer)
   }, [term, values.search, onChange])
 
-  if (!search && filters.length === 0 && !onExport && !onImport) return null
+  if (!search && filters.length === 0 && !onExport && !onImport && !onLabels) return null
 
   return (
     <div className="flex flex-wrap items-center gap-2">
@@ -49,6 +51,7 @@ export function ListToolbar({
         </select>
       ))}
       <span className="ml-auto flex gap-2">
+        {onLabels && <IconButton showText variant="secondary" icon="printer" label="Print labels" onClick={onLabels} />}
         {onImport && <IconButton showText variant="secondary" icon="upload" label="Import CSV" onClick={onImport} />}
         {onExport && <IconButton showText variant="secondary" icon="download" label="Export CSV" onClick={onExport} />}
       </span>

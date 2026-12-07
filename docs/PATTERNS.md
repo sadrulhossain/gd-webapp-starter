@@ -128,3 +128,11 @@ singleton reference: Settings. Paths below are relative to `api/app` unless note
   Admin: `attachments: '<key>'` on the module config.
 - **Notifications**: declare a template in `config/notification_templates.php`, seed (`NotificationsModuleSeeder`), then `Notify::send($users, 'key', ['name' => ...], '/admin-path')`. Queued; in-app and email follow the template's switches.
 - **Activity feed**: `<ActivityFeed />` or `<ActivityFeed type="User" id={1} />`; reads the audit log and shows only with `audit.view`.
+
+## Charts and printing (U4)
+- **Charts**: `<BarChart title data={[{ label, value }]} />`; `variant="columns"` for change over time, `variant="bars"` for named categories. One series, non-negative values, colour `--chart` (do not pass colours). Every chart carries its own table view.
+  Send series from the API only to users who may read the underlying records (see `DashboardController`).
+- **QR codes**: `<QrCode value="..." />` (UTF-8, black on white in both themes).
+- **Printing**: the browser prints; "Save as PDF" is its own option, so there is no PDF library. Mount `<Printable>` and call `window.print()`, or use `<PrintDialog>` for a preview.
+  `<PrintDocument title fields columns rows signatures />` is a one-off document with the letterhead from Settings; `<LabelSheet labels={[{ code, title, lines }]} />` is a QR label sheet.
+  Admin: `labels: (row) => ({ code, title, lines })` on a module config adds "Print labels" for the rows on screen.

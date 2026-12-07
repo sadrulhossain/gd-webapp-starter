@@ -14,6 +14,7 @@ import { FormField, type FieldOption, type FieldType } from './FormField'
 import { toast } from './Toast'
 import { AttachmentPanel } from './AttachmentPanel'
 import { CsvImport } from './CsvImport'
+import { LabelSheet, PrintDialog, type Label } from './Print'
 import { ListToolbar, type ListFilter } from './ListToolbar'
 import { downloadFile } from '../lib/download'
 import { IconButton } from './IconButton'
@@ -86,6 +87,8 @@ export interface CrudConfig {
   csv?: { export?: boolean; import?: string[] }
   /** Key in the API's config/attachments.php: the edit form lists and uploads the record's files. */
   attachments?: string
+  /** QR labels for the rows on screen. */
+  labels?: (row: Row) => Label
 }
 
 /** Forms with rich text or many fields get a wider dialog. */
@@ -101,6 +104,7 @@ export function CrudPage({ config }: { config: CrudConfig }) {
   const [page, setPage] = useState(1)
   const [query, setQuery] = useState<Record<string, string>>({})
   const [importing, setImporting] = useState(false)
+  const [labelling, setLabelling] = useState(false)
   // A new search, filter or sort starts again at the first page.
   const setParam = useCallback((name: string, value: string) => {
     setQuery((q) => ({ ...q, [name]: value }))
@@ -198,6 +202,7 @@ export function CrudPage({ config }: { config: CrudConfig }) {
         onChange={setParam}
         onExport={config.csv?.export ? () => void downloadFile(`${config.endpoint}/export`, `${config.key}.csv`, params).catch(() => toast.error('Export failed')) : undefined}
         onImport={config.csv?.import && canCreate ? () => setImporting(true) : undefined}
+        onLabels={config.labels && rows.length > 0 ? () => setLabelling(true) : undefined}
       />
 
       {list.isError ? (
@@ -253,6 +258,12 @@ export function CrudPage({ config }: { config: CrudConfig }) {
             }}
           />
         </Modal>
+      )}
+
+      {config.labels && labelling && (
+        <PrintDialog open title="Labels" onClose={() => setLabelling(false)}>
+          <LabelSheet labels={rows.map(config.labels)} />
+        </PrintDialog>
       )}
 
       <ConfirmDialog
