@@ -43,6 +43,8 @@ PKSA-h7cz-q7zq-mdkt (CPU-exhaustion DoS when parsing encrypted keys/PFX/CMS; fix
 `"phpseclib/phpseclib": "4.0.3 as 4.0.1"` (inline alias) so Passport's constraint is satisfied. Full test suite passes, `composer audit` clean.
 Revisit when Passport releases a version that allows phpseclib >=4.0.3; then drop the alias and require plain `4.0.3`.
 
+Update (2026-12-23): Passport 13.14.0 allows newer phpseclib, so the inline alias is removed and `phpseclib/phpseclib` is required as plain `4.0.5`.
+
 ## 009 - Frontend: one pnpm workspace, source-only packages
 2026-11-12. Root package.json + pnpm-workspace.yaml (`web/*`, `packages/*`) with a single `pnpm-lock.yaml`; shared versions live in the
 workspace `catalog:` so react/react-dom/tailwindcss/typescript resolve once. pnpm runs via corepack (`packageManager`). Packages export

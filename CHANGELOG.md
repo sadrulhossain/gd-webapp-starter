@@ -17,8 +17,11 @@ Each entry lists new environment variables and seeders to run, because upgrades 
 - The login page opened directly goes to the admin app; an expired login form returns to the form.
 - Saving a user or role that already holds more than the editor may grant no longer fails.
 
+### Security
+- laravel/framework 13.48.0 or later, laravel/passport 13.14.0, phpseclib 4.0.5 and updated Symfony, Guzzle, lcobucci/jwt and league/commonmark packages; `composer audit` clean.
+
 ### Notes
-- New environment variables: none. After deploying run `php artisan migrate --force`.
+- New environment variables: none. Run `composer install`, then `php artisan migrate --force`.
 
 ## [2.0.0] - 2026-11-22
 
