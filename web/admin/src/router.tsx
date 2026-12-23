@@ -1,7 +1,7 @@
 import type { ComponentType } from 'react'
 import { createBrowserRouter } from 'react-router'
 import { RequireAuth, RequirePermission } from './auth/guards'
-import { CrudPage, type CrudConfig } from './components/CrudPage'
+import { CrudFormPage, CrudPage, type CrudConfig } from './components/CrudPage'
 import { AppShell } from './layout/AppShell'
 import { modules } from './modules'
 import { AuditLogPage } from './pages/AuditLog'
@@ -34,17 +34,30 @@ export const router = createBrowserRouter([
         index: true,
         element: <Home />,
       },
-      ...modules.map((config) => {
+      ...modules.flatMap((config) => {
         const Page = pages[config.key] ?? CrudPage
-
-        return {
-          path: config.path.slice(1),
+        const path = config.path.slice(1)
+        const list = {
+          path,
           element: (
             <RequirePermission permission={`${config.key}.view`}>
               <Page config={config} />
             </RequirePermission>
           ),
         }
+        // Lists without a form need no generated form pages.
+        if (config.fields.length === 0) return [list]
+
+        const form = (suffix: string, permission: string) => ({
+          path: `${path}/${suffix}`,
+          element: (
+            <RequirePermission permission={permission}>
+              <CrudFormPage key={`${config.path}/${suffix}`} config={config} />
+            </RequirePermission>
+          ),
+        })
+
+        return [list, ...(config.canCreate === false ? [] : [form('new', `${config.key}.create`)]), form(':id/edit', `${config.key}.update`)]
       }),
       {
         path: settings.path.slice(1),

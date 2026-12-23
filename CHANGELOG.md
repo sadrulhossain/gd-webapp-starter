@@ -3,6 +3,23 @@
 Format: [Keep a Changelog](https://keepachangelog.com), versions follow [SemVer](https://semver.org).
 Each entry lists new environment variables and seeders to run, because upgrades need them (see docs/UPGRADE.md).
 
+## [Unreleased]
+
+### Added
+- Users have a photo, set on the user's edit page or in their own profile. Users can change their own email (password required).
+
+### Changed
+- Create and edit forms are pages (`<path>/new`, `<path>/:id/edit`), no longer dialogs.
+- The user edit page has a status field; a superadmin can edit superadmin accounts. Menu entries may share a permission.
+
+### Fixed
+- Signing out no longer starts a new sign-in. Sign out everywhere, suspension and password changes also end the login-page session.
+- The login page opened directly goes to the admin app; an expired login form returns to the form.
+- Saving a user or role that already holds more than the editor may grant no longer fails.
+
+### Notes
+- New environment variables: none. After deploying run `php artisan migrate --force`.
+
 ## [2.0.0] - 2026-11-22
 
 The starter: the business-site content, the portal and MariaDB are gone; the base is a Laravel API and a React admin on PostgreSQL.

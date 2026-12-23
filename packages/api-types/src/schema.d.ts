@@ -180,10 +180,31 @@ export interface paths {
         head?: never;
         /**
          * Update own profile
-         * @description `name`, and/or `password` with `current_password` and `password_confirmation`. Other sessions are signed out
-         *     when the password changes. Returns the same body as `GET /me`.
+         * @description `name`, `email` and/or `password` (with `password_confirmation`). A new email or password needs
+         *     `current_password`. Other sessions are signed out when the password changes. Returns the same body as `GET /me`.
          */
         patch: operations["profile.update"];
+        trace?: never;
+    };
+    "/v1/me/image": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Upload own photo
+         * @description Multipart field `image` (jpeg, png or webp). Returns the same body as `GET /me`.
+         */
+        post: operations["meImage.store"];
+        /** Remove own photo */
+        delete: operations["meImage.destroy"];
+        options?: never;
+        head?: never;
+        patch?: never;
         trace?: never;
     };
     "/v1/me/menus": {
@@ -345,7 +366,8 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get?: never;
+        /** Show a menu entry */
+        get: operations["menu.show"];
         put?: never;
         post?: never;
         /** Delete a custom menu entry; seeded entries and groups that still have children are refused */
@@ -380,7 +402,8 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get?: never;
+        /** Show a template */
+        get: operations["notificationTemplate.show"];
         put?: never;
         post?: never;
         delete?: never;
@@ -400,7 +423,8 @@ export interface paths {
         /**
          * List permissions
          * @description `data` is every permission name (`<module>.<action>`). `groups` lists them per module with the label
-         *     declared in config/permissions.php, for the role matrix. The route is gated by `roles.view`.
+         *     declared in config/permissions.php, for the role matrix. Needs `roles.view`, or `menus.create` or
+         *     `menus.update` (the menu form picks a permission from this list).
          */
         get: operations["v1.permission"];
         put?: never;
@@ -545,6 +569,27 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/users/roles": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Roles for the user form
+         * @description Every role but the superadmin; `assignable` is false for a role with permissions you do not hold.
+         *     Needs `users.create` or `users.update`.
+         */
+        get: operations["user.roles"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/users": {
         parameters: {
             query?: never;
@@ -578,7 +623,7 @@ export interface paths {
         get: operations["users.show"];
         /**
          * Update a user
-         * @description A blank password keeps the current one. `roles` replaces the user's roles (roles you may not assign, such as the superadmin role, are kept as they are); a new password signs the user out everywhere.
+         * @description A blank password keeps the current one. `status` is `active` or `suspended`. `roles` replaces the user's roles (roles you may not assign, such as the superadmin role, are kept as they are); a new password signs the user out everywhere.
          */
         put: operations["users.update"];
         post?: never;
@@ -621,6 +666,27 @@ export interface paths {
          */
         post: operations["userCsv.import"];
         delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/users/{user}/image": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Upload a user's photo
+         * @description Multipart field `image` (jpeg, png or webp). Replaces the current photo.
+         */
+        post: operations["userImage.store"];
+        /** Remove a user's photo */
+        delete: operations["userImage.destroy"];
         options?: never;
         head?: never;
         patch?: never;
@@ -761,6 +827,17 @@ export interface components {
              */
             image: string;
         };
+        /**
+         * StoreUserImageRequest
+         * @description A user's photo: multipart field `image`. Own photo for anyone signed in, another user's needs the right to edit them.
+         */
+        StoreUserImageRequest: {
+            /**
+             * Format: binary
+             * @description Maximum file size: 5120 kilobytes.
+             */
+            image: string;
+        };
         /** StoreUserRequest */
         StoreUserRequest: {
             name: string;
@@ -779,6 +856,8 @@ export interface components {
         /** UpdateProfileRequest */
         UpdateProfileRequest: {
             name?: string;
+            /** Format: email */
+            email?: string;
             current_password?: string;
             password?: string;
             password_confirmation?: string;
@@ -826,6 +905,8 @@ export interface components {
             /** Format: email */
             email?: string;
             password?: string | null;
+            /** @enum {string} */
+            status?: "active" | "suspended";
             roles?: ""[];
         };
         /** UpdateUserStatusRequest */
@@ -838,6 +919,7 @@ export interface components {
             id: number;
             name: string;
             email: string;
+            image: string;
             /** @description The superadmin role is not assignable here, so it is left out of the editable list. */
             roles: unknown[];
             is_superadmin: boolean;
@@ -1220,6 +1302,7 @@ export interface operations {
                             id: number;
                             name: string;
                             email: string;
+                            image: string;
                             is_superadmin: boolean;
                             roles: {
                                 relations: [
@@ -1257,6 +1340,7 @@ export interface operations {
                             id: number;
                             name: string;
                             email: string;
+                            image: string;
                             is_superadmin: boolean;
                             roles: {
                                 relations: [
@@ -1271,6 +1355,80 @@ export interface operations {
             401: components["responses"]["AuthenticationException"];
             403: components["responses"]["AuthorizationException"];
             422: components["responses"]["ValidationException"];
+        };
+    };
+    "meImage.store": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["StoreUserImageRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            id: number;
+                            name: string;
+                            email: string;
+                            image: string;
+                            is_superadmin: boolean;
+                            roles: {
+                                relations: [
+                                    "roles"
+                                ];
+                            }[];
+                            permissions: unknown[];
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "meImage.destroy": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            id: number;
+                            name: string;
+                            email: string;
+                            image: string;
+                            is_superadmin: boolean;
+                            roles: {
+                                relations: [
+                                    "roles"
+                                ];
+                            }[];
+                            permissions: unknown[];
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
         };
     };
     "v1.meMenus": {
@@ -1510,6 +1668,34 @@ export interface operations {
             422: components["responses"]["ValidationException"];
         };
     };
+    "menu.show": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The menu ID */
+                menu: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description `MenuResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["MenuResource"];
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            404: components["responses"]["ModelNotFoundException"];
+        };
+    };
     "menu.destroy": {
         parameters: {
             query?: never;
@@ -1612,6 +1798,34 @@ export interface operations {
             403: components["responses"]["AuthorizationException"];
         };
     };
+    "notificationTemplate.show": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The notification template ID */
+                notificationTemplate: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description `NotificationTemplateResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["NotificationTemplateResource"];
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            404: components["responses"]["ModelNotFoundException"];
+        };
+    };
     "notificationTemplate.update": {
         parameters: {
             query?: never;
@@ -1666,7 +1880,21 @@ export interface operations {
                 };
             };
             401: components["responses"]["AuthenticationException"];
-            403: components["responses"]["AuthorizationException"];
+            /** @description An error */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /**
+                         * @description Error overview.
+                         * @example
+                         */
+                        message: string;
+                    };
+                };
+            };
         };
     };
     "roles.index": {
@@ -2003,6 +2231,48 @@ export interface operations {
             403: components["responses"]["AuthorizationException"];
         };
     };
+    "user.roles": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            [key: string]: {
+                                name: string;
+                                assignable: boolean;
+                            };
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            /** @description An error */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /**
+                         * @description Error overview.
+                         * @example
+                         */
+                        message: string;
+                    };
+                };
+            };
+        };
+    };
     "users.index": {
         parameters: {
             query?: never;
@@ -2218,6 +2488,67 @@ export interface operations {
             401: components["responses"]["AuthenticationException"];
             403: components["responses"]["AuthorizationException"];
             422: components["responses"]["ValidationException"];
+        };
+    };
+    "userImage.store": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The user ID */
+                user: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["StoreUserImageRequest"];
+            };
+        };
+        responses: {
+            /** @description `UserResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["UserResource"];
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            404: components["responses"]["ModelNotFoundException"];
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "userImage.destroy": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The user ID */
+                user: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description `UserResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["UserResource"];
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            404: components["responses"]["ModelNotFoundException"];
         };
     };
     "userSession.index": {

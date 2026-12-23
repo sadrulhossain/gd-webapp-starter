@@ -77,3 +77,9 @@ MariaDB is replaced by PostgreSQL 18.6 (`pdo_pgsql`, `DB_CONNECTION=pgsql`, comp
 Cache, queue and sessions stay on the database drivers. The public portal, content modules, contact inbox and the second-language (`*_2nd`) columns are removed;
 the admin is English only. No Makefile: everything runs through `docker compose` and `sh scripts/*.sh` (final check: `sh scripts/check.sh`).
 Host ports use the 31xxx block so the kit can run next to the other starters (28xxx business site, 29xxx, 30xxx).
+
+## 013 - Edit access, form pages, own photo and email
+2026-12-23. An edit permission covers every field of the record: values it already holds beyond what the editor may grant are kept, only new
+ones are refused. Forms are generated pages, not dialogs. A user changes their own name, email, photo and password (email and password need the
+current password). Revoking sessions also deletes the web (login page) session, otherwise the user is silently signed back in. While signing
+out, the route guard does not start a new sign-in.
